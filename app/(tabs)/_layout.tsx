@@ -20,12 +20,12 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: ZephyrColors.accent,
+        tabBarActiveTintColor: ZephyrColors.primary,
         tabBarInactiveTintColor: ZephyrColors.textMuted,
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: ZephyrColors.bgDark,
-          borderTopColor: ZephyrColors.cardBorder,
+          backgroundColor: ZephyrColors.surface,
+          borderTopColor: ZephyrColors.border,
           borderTopWidth: 1,
           height: 62,
           paddingBottom: 8,
@@ -35,6 +35,7 @@ export default function TabLayout() {
           fontSize: 10,
           fontWeight: '600',
           letterSpacing: 0.3,
+          color: ZephyrColors.textMuted,
         },
       }}
     >
@@ -78,7 +79,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="documents"
         options={{
-          title: 'Documents',
+          title: 'Document',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
               name="document-text-outline"

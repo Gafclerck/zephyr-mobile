@@ -267,7 +267,7 @@ export default function ChatBot() {
                       onPress={() => handleAction(msg.action!.route)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="arrow-forward-circle" size={14} color="#FFF" />
+                      <Ionicons name="arrow-forward-circle" size={14} color={ZephyrColors.surface} />
                       <Text style={styles.actionBtnText}>{msg.action.label}</Text>
                     </TouchableOpacity>
                   )}
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     }),
   },
   fabLetter: {
-    color: '#FFF',
+    color: ZephyrColors.surface,
     fontSize: 22,
     fontWeight: '900',
     letterSpacing: -0.5,
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerAvatarText: {
-    color: '#FFF',
+    color: ZephyrColors.surface,
     fontSize: 17,
     fontWeight: '900',
   },
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   botDotText: {
-    color: '#FFF',
+    color: ZephyrColors.surface,
     fontSize: 12,
     fontWeight: '900',
   },
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   bubbleTextUser: {
-    color: '#FFF',
+    color: ZephyrColors.surface,
   },
   actionBtn: {
     flexDirection: 'row',
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   actionBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#FFF',
+    color: ZephyrColors.surface,
   },
 
   // Quick questions

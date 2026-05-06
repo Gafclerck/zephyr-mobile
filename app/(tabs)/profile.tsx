@@ -47,7 +47,7 @@ export default function ProfileScreen() {
   const handleContact = () => {
     Alert.alert('Contact Team', `Send email to ${client.pmEmail}?`, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Send Email', onPress: () => {} },
+      { text: 'Send Email', onPress: () => { } },
     ]);
   };
 
@@ -140,7 +140,7 @@ export default function ProfileScreen() {
               <Text style={styles.pmEmail}>{client.pmEmail}</Text>
             </View>
             <TouchableOpacity style={styles.pmContact} onPress={handleContact} activeOpacity={0.75}>
-              <Ionicons name="mail" size={16} color="#FFF" />
+              <Ionicons name="mail" size={16} color={ZephyrColors.surface} />
             </TouchableOpacity>
           </View>
         </View>
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarText: {
-    color: '#FFF',
+    color: ZephyrColors.surface,
     fontSize: 28,
     fontWeight: '800',
     letterSpacing: 1,
@@ -221,12 +221,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 10,
-    backgroundColor: 'rgba(0,196,114,0.1)',
+    backgroundColor: 'rgba(22,163,74,0.1)',
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderWidth: 1,
-    borderColor: 'rgba(0,196,114,0.3)',
+    borderColor: 'rgba(22,163,74,0.3)',
   },
   badgeDot: {
     width: 6,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: 'rgba(0,180,255,0.08)',
+    backgroundColor: 'rgba(26,58,255,0.08)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  zephyrLogoText: { color: '#FFF', fontSize: 20, fontWeight: '900' },
+  zephyrLogoText: { color: ZephyrColors.surface, fontSize: 20, fontWeight: '900' },
   footerBrand: { fontSize: 13, fontWeight: '700', color: ZephyrColors.textMuted },
   footerVersion: { fontSize: 11, color: ZephyrColors.divider },
 });

@@ -19,11 +19,11 @@ import { Document, DocType } from '@/data/mockData';
 type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
 const docIconMap: Record<DocType, { icon: IoniconsName; color: string; bg: string }> = {
-  pdf: { icon: 'document-text', color: '#FF4D4F', bg: 'rgba(255,77,79,0.12)' },
-  image: { icon: 'image', color: ZephyrColors.accent, bg: 'rgba(0,180,255,0.12)' },
-  figma: { icon: 'color-palette', color: '#A259FF', bg: 'rgba(162,89,255,0.12)' },
-  zip: { icon: 'archive', color: ZephyrColors.warning, bg: 'rgba(255,176,32,0.12)' },
-  doc: { icon: 'reader', color: ZephyrColors.success, bg: 'rgba(0,196,114,0.12)' },
+  pdf: { icon: 'document-text', color: ZephyrColors.error, bg: 'rgba(220,38,38,0.12)' },
+  image: { icon: 'image', color: ZephyrColors.primary, bg: 'rgba(26,58,255,0.12)' },
+  figma: { icon: 'color-palette', color: ZephyrColors.warning, bg: 'rgba(245,158,11,0.12)' },
+  zip: { icon: 'archive', color: ZephyrColors.warning, bg: 'rgba(245,158,11,0.12)' },
+  doc: { icon: 'reader', color: ZephyrColors.success, bg: 'rgba(22,163,74,0.12)' },
 };
 
 const typeLabelMap: Record<DocType, string> = {
@@ -110,11 +110,11 @@ export default function DocumentsScreen() {
         </View>
         <View style={styles.statsRow}>
           <View style={styles.statChip}>
-            <Ionicons name="document-text" size={12} color="#FF4D4F" />
+            <Ionicons name="document-text" size={12} color={ZephyrColors.error} />
             <Text style={styles.statText}>{pdfCount} PDFs</Text>
           </View>
           <View style={styles.statChip}>
-            <Ionicons name="color-palette" size={12} color="#A259FF" />
+            <Ionicons name="color-palette" size={12} color={ZephyrColors.warning} />
             <Text style={styles.statText}>{designCount} Designs</Text>
           </View>
         </View>

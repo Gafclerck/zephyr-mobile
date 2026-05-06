@@ -28,7 +28,7 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
   const isDone = stage.status === 'completed';
 
   const circleColor =
-    isDone ? ZephyrColors.success : isActive ? ZephyrColors.primary : ZephyrColors.cardBorder;
+    isDone ? ZephyrColors.success : isActive ? ZephyrColors.primary : ZephyrColors.border;
 
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;

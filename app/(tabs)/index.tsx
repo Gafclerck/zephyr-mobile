@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarText: {
-    color: '#FFF',
+    color: ZephyrColors.surface,
     fontSize: 16,
     fontWeight: '800',
     letterSpacing: 0.5,
