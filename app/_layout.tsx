@@ -1,4 +1,4 @@
-import { LightTheme, ThemeProvider } from '@react-navigation/native';
+import { ThemeProvider } from '@react-navigation/native';
 import { Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View, StyleSheet } from 'react-native';
@@ -34,9 +34,8 @@ function RootLayoutContent() {
 export default function RootLayout() {
   // ─── Custom light theme matching Zephyr design system ───────────────────
   const customLightTheme = {
-    ...LightTheme,
+    dark: false,
     colors: {
-      ...LightTheme.colors,
       primary: ZephyrColors.primary,
       background: ZephyrColors.bg,
       card: ZephyrColors.surface,
