@@ -43,6 +43,12 @@ export default function RootLayout() {
       border: ZephyrColors.border,
       notification: ZephyrColors.error,
     },
+    fonts: {
+      regular: { fontFamily: 'System', fontWeight: '400' as const },
+      medium: { fontFamily: 'System', fontWeight: '500' as const },
+      light: { fontFamily: 'System', fontWeight: '300' as const },
+      thin: { fontFamily: 'System', fontWeight: '100' as const },
+    },
   };
 
   return (
