@@ -6,11 +6,11 @@ import {
   FlatList,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ListRenderItemInfo,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ZephyrColors } from '@/constants/theme';
 import { useApp } from '@/store/AppContext';
@@ -46,6 +46,7 @@ function MessageBubble({ item }: { item: Message }) {
 
 // ─── Messages Screen ──────────────────────────────────────────────────────────
 export default function MessagesScreen() {
+  const insets = useSafeAreaInsets();
   const { messages, sendMessage } = useApp();
   const [text, setText] = useState('');
   const listRef = useRef<FlatList<Message>>(null);
@@ -72,7 +73,7 @@ export default function MessagesScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <KeyboardAvoidingView
         style={styles.kav}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -154,11 +155,11 @@ export default function MessagesScreen() {
             disabled={!text.trim()}
             activeOpacity={0.75}
           >
-            <Ionicons name="send" size={18} color="#FFF" />
+            <Ionicons name="send" size={18} color={ZephyrColors.surface} />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

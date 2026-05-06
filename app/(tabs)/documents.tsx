@@ -5,10 +5,10 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  SafeAreaView,
   Alert,
   ListRenderItemInfo,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { ZephyrColors } from '@/constants/theme';
@@ -91,6 +91,7 @@ function DocumentItem({ item }: { item: Document }) {
 
 // ─── Documents Screen ─────────────────────────────────────────────────────────
 export default function DocumentsScreen() {
+  const insets = useSafeAreaInsets();
   const { documents } = useApp();
 
   const pdfCount = documents.filter((d) => d.type === 'pdf').length;
@@ -100,10 +101,12 @@ export default function DocumentsScreen() {
     <DocumentItem item={item} />
   );
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      {/* Header */}
-      <View style={styles.header}>
+  retView style = {
+    [styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]
+    <SafeAreaView style = {styles.safe
+  } >
+    {/* Header */ }
+    < View style = { styles.header } >
         <View>
           <Text style={styles.title}>Documents</Text>
           <Text style={styles.subtitle}>{documents.length} files delivered</Text>
@@ -118,17 +121,17 @@ export default function DocumentsScreen() {
             <Text style={styles.statText}>{designCount} Designs</Text>
           </View>
         </View>
-      </View>
+      </View >
 
-      <FlatList
-        data={documents}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-      />
-    </SafeAreaView>
+    <FlatList
+      data={documents}
+      keyExtractor={(item) => item.id}
+      renderItem={renderItem}
+      contentContainerStyle={styles.listContent}
+      showsVerticalScrollIndicator={false}
+      ItemSeparatorComponent={() => <View style={styles.separator} />}
+    />
+    </View >
   );
 }
 

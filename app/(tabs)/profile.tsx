@@ -5,9 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ZephyrColors } from '@/constants/theme';
 import { useApp } from '@/store/AppContext';
@@ -36,6 +36,7 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
 
 // ─── Profile Screen ────────────────────────────────────────────────────────────
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const { client, project, progress, documents } = useApp();
 
   const completedCount = project.stages.filter((s) => s.status === 'completed').length;
@@ -52,120 +53,120 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* ── Avatar & Name ── */}
+      <View style={styles.profileHeader}>
+        <View style={styles.avatarRing}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{client.initials}</Text>
+          </View>
+        </View>
+        <Text style={styles.clientName}>{client.name}</Text>
+        <Text style={styles.clientCompany}>{client.company}</Text>
+        <View style={styles.clientBadge}>
+          <View style={styles.badgeDot} />
+          <Text style={styles.clientBadgeText}>Active Client</Text>
+        </View>
+      </View>
+
+      {/* ── Contact Info ── */}
+      <View style={styles.card}>
+        <Text style={styles.sectionLabel}>CONTACT INFORMATION</Text>
+        <InfoRow icon="mail-outline" label="Email" value={client.email} />
+        <View style={styles.divider} />
+        <InfoRow icon="call-outline" label="Phone" value={client.phone} />
+        <View style={styles.divider} />
+        <InfoRow icon="briefcase-outline" label="Company" value={client.company} />
+      </View>
+
+      {/* ── Project Summary ── */}
+      <View style={styles.card}>
+        <Text style={styles.sectionLabel}>PROJECT SUMMARY</Text>
+        <View style={styles.summaryGrid}>
+          <View style={styles.summaryItem}>
+            <Text style={styles.summaryValue}>{progress}%</Text>
+            <Text style={styles.summaryLabel}>Progress</Text>
+          </View>
+          <View style={styles.summaryDivider} />
+          <View style={styles.summaryItem}>
+            <Text style={styles.summaryValue}>{completedCount}</Text>
+            <Text style={styles.summaryLabel}>Stages Done</Text>
+          </View>
+          <View style={styles.summaryDivider} />
+          <View style={styles.summaryItem}>
+            <Text style={styles.summaryValue}>{documents.length}</Text>
+            <Text style={styles.summaryLabel}>Files</Text>
+          </View>
+        </View>
+
+        <View style={styles.summaryDetails}>
+          <InfoRow icon="rocket-outline" label="Project" value={project.name} />
+          <View style={styles.divider} />
+          <InfoRow icon="calendar-outline" label="Start Date" value={fmtDate(project.startDate)} />
+          <View style={styles.divider} />
+          <InfoRow
+            icon="flag-outline"
+            label="Est. Delivery"
+            value={fmtDate(project.estimatedEndDate)}
+          />
+          {currentStage && (
+            <>
+              <View style={styles.divider} />
+              <InfoRow
+                icon="git-branch-outline"
+                label="Current Stage"
+                value={currentStage.name}
+              />
+            </>
+          )}
+        </View>
+      </View>
+
+      {/* ── Project Manager ── */}
+      <View style={styles.card}>
+        <Text style={styles.sectionLabel}>YOUR PROJECT MANAGER</Text>
+        <View style={styles.pmRow}>
+          <View style={styles.pmAvatar}>
+            <Text style={styles.pmAvatarText}>
+              {client.projectManager.split(' ').map((w) => w[0]).join('')}
+            </Text>
+          </View>
+          <View style={styles.pmBody}>
+            <Text style={styles.pmName}>{client.projectManager}</Text>
+            <Text style={styles.pmEmail}>{client.pmEmail}</Text>
+          </View>
+          <TouchableOpacity style={styles.pmContact} onPress={handleContact} activeOpacity={0.75}>
+            <Ionicons name="mail" size={16} color={ZephyrColors.surface} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* ── Support Button ── */}
+      <TouchableOpacity
+        style={styles.supportBtn}
+        onPress={() => Alert.alert('Support', 'Opening support chat...')}
+        activeOpacity={0.75}
       >
-        {/* ── Avatar & Name ── */}
-        <View style={styles.profileHeader}>
-          <View style={styles.avatarRing}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{client.initials}</Text>
-            </View>
-          </View>
-          <Text style={styles.clientName}>{client.name}</Text>
-          <Text style={styles.clientCompany}>{client.company}</Text>
-          <View style={styles.clientBadge}>
-            <View style={styles.badgeDot} />
-            <Text style={styles.clientBadgeText}>Active Client</Text>
-          </View>
+        <Ionicons name="headset-outline" size={18} color={ZephyrColors.accent} />
+        <Text style={styles.supportText}>Contact Support</Text>
+        <Ionicons name="chevron-forward" size={16} color={ZephyrColors.textMuted} />
+      </TouchableOpacity>
+
+      {/* ── Footer ── */}
+      <View style={styles.footer}>
+        <View style={styles.zephyrLogo}>
+          <Text style={styles.zephyrLogoText}>Z</Text>
         </View>
-
-        {/* ── Contact Info ── */}
-        <View style={styles.card}>
-          <Text style={styles.sectionLabel}>CONTACT INFORMATION</Text>
-          <InfoRow icon="mail-outline" label="Email" value={client.email} />
-          <View style={styles.divider} />
-          <InfoRow icon="call-outline" label="Phone" value={client.phone} />
-          <View style={styles.divider} />
-          <InfoRow icon="briefcase-outline" label="Company" value={client.company} />
-        </View>
-
-        {/* ── Project Summary ── */}
-        <View style={styles.card}>
-          <Text style={styles.sectionLabel}>PROJECT SUMMARY</Text>
-          <View style={styles.summaryGrid}>
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryValue}>{progress}%</Text>
-              <Text style={styles.summaryLabel}>Progress</Text>
-            </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryValue}>{completedCount}</Text>
-              <Text style={styles.summaryLabel}>Stages Done</Text>
-            </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryValue}>{documents.length}</Text>
-              <Text style={styles.summaryLabel}>Files</Text>
-            </View>
-          </View>
-
-          <View style={styles.summaryDetails}>
-            <InfoRow icon="rocket-outline" label="Project" value={project.name} />
-            <View style={styles.divider} />
-            <InfoRow icon="calendar-outline" label="Start Date" value={fmtDate(project.startDate)} />
-            <View style={styles.divider} />
-            <InfoRow
-              icon="flag-outline"
-              label="Est. Delivery"
-              value={fmtDate(project.estimatedEndDate)}
-            />
-            {currentStage && (
-              <>
-                <View style={styles.divider} />
-                <InfoRow
-                  icon="git-branch-outline"
-                  label="Current Stage"
-                  value={currentStage.name}
-                />
-              </>
-            )}
-          </View>
-        </View>
-
-        {/* ── Project Manager ── */}
-        <View style={styles.card}>
-          <Text style={styles.sectionLabel}>YOUR PROJECT MANAGER</Text>
-          <View style={styles.pmRow}>
-            <View style={styles.pmAvatar}>
-              <Text style={styles.pmAvatarText}>
-                {client.projectManager.split(' ').map((w) => w[0]).join('')}
-              </Text>
-            </View>
-            <View style={styles.pmBody}>
-              <Text style={styles.pmName}>{client.projectManager}</Text>
-              <Text style={styles.pmEmail}>{client.pmEmail}</Text>
-            </View>
-            <TouchableOpacity style={styles.pmContact} onPress={handleContact} activeOpacity={0.75}>
-              <Ionicons name="mail" size={16} color={ZephyrColors.surface} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* ── Support Button ── */}
-        <TouchableOpacity
-          style={styles.supportBtn}
-          onPress={() => Alert.alert('Support', 'Opening support chat...')}
-          activeOpacity={0.75}
-        >
-          <Ionicons name="headset-outline" size={18} color={ZephyrColors.accent} />
-          <Text style={styles.supportText}>Contact Support</Text>
-          <Ionicons name="chevron-forward" size={16} color={ZephyrColors.textMuted} />
-        </TouchableOpacity>
-
-        {/* ── Footer ── */}
-        <View style={styles.footer}>
-          <View style={styles.zephyrLogo}>
-            <Text style={styles.zephyrLogoText}>Z</Text>
-          </View>
-          <Text style={styles.footerBrand}>Zephyr Agency</Text>
-          <Text style={styles.footerVersion}>App v1.0.0</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        <Text style={styles.footerBrand}>Zephyr Agency</Text>
+        <Text style={styles.footerVersion}>App v1.0.0</Text>
+      </View>
+    </ScrollView>
+    </View >
   );
 }
 

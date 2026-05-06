@@ -4,10 +4,10 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   TouchableOpacity,
   Linking,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ZephyrColors } from '@/constants/theme';
 
@@ -91,12 +91,13 @@ const INFO_CARDS: InfoCard[] = [
 ];
 
 export default function HelpScreen() {
+  const insets = useSafeAreaInsets();
   const handlePress = () => {
     Linking.openURL('https://zephyr.digital');
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -159,7 +160,7 @@ export default function HelpScreen() {
           <Text style={styles.copyrightText}>© 2026 Zephyr Digital Agency</Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

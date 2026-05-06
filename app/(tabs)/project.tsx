@@ -5,9 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { ZephyrColors } from '@/constants/theme';
@@ -129,10 +129,11 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
 
 // ─── Project Screen ───────────────────────────────────────────────────────────
 export default function ProjectScreen() {
+  const insets = useSafeAreaInsets();
   const { project, progress, currentStage, approveStage, requestModification } = useApp();
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       {/* Fixed header */}
       <View style={styles.screenHeader}>
         <View>
@@ -190,7 +191,7 @@ export default function ProjectScreen() {
           ))}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

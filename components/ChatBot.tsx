@@ -158,7 +158,7 @@ export default function ChatBot() {
   return (
     <>
       {/* ── Floating Action Button ── */}
-      <View style={[styles.fabContainer, { bottom: fabBottom }]} pointerEvents="box-none">
+      <View style={[styles.fabContainer, { bottom: fabBottom, pointerEvents: 'box-none' }]}>
         {/* Pulse ring */}
         <Animated.View
           style={[
@@ -186,8 +186,7 @@ export default function ChatBot() {
       >
         {/* Backdrop */}
         <Animated.View
-          style={[styles.backdrop, { opacity: backdropAnim }]}
-          pointerEvents="auto"
+          style={[styles.backdrop, { opacity: backdropAnim, pointerEvents: 'auto' }]}
         >
           <TouchableOpacity style={StyleSheet.absoluteFill} onPress={closeBot} activeOpacity={1} />
         </Animated.View>
