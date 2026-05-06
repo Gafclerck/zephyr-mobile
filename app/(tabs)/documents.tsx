@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   ListRenderItemInfo,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { ZephyrColors } from '@/constants/theme';
 import { useApp } from '@/store/AppContext';
 import { Document, DocType } from '@/data/mockData';
@@ -45,10 +46,12 @@ function DocumentItem({ item }: { item: Document }) {
   });
 
   const handleView = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Alert.alert('View File', `Opening "${item.name}"…`, [{ text: 'OK' }]);
   };
 
   const handleDownload = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert('Download', `"${item.name}" downloaded successfully.`, [{ text: 'OK' }]);
   };
 
@@ -172,17 +175,13 @@ const styles = StyleSheet.create({
     color: ZephyrColors.textMuted,
     fontWeight: '600',
   },
-
   listContent: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 100,
   },
-  separator: {
-    height: 10,
-  },
+  separator: { height: 10 },
 
-  // Document card
   docCard: {
     flexDirection: 'row',
     alignItems: 'center',

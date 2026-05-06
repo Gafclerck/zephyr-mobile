@@ -1,80 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  Animated,
   TouchableOpacity,
   SafeAreaView,
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { ZephyrColors } from '@/constants/theme';
 import { useApp } from '@/store/AppContext';
-import { Stage, StageStatus } from '@/data/mockData';
-
-// ─── Animated Progress Bar ─────────────────────────────────────────────────────
-function ProgressBar({ progress }: { progress: number }) {
-  const anim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(anim, {
-      toValue: progress,
-      duration: 1200,
-      useNativeDriver: false,
-    }).start();
-  }, [progress]);
-
-  return (
-    <View>
-      <View style={styles.progressHeader}>
-        <Text style={styles.sectionLabel}>OVERALL PROGRESS</Text>
-        <Animated.Text
-          style={[
-            styles.progressPct,
-            {
-              color: anim.interpolate({
-                inputRange: [0, 100],
-                outputRange: [ZephyrColors.textMuted, ZephyrColors.accent],
-              }),
-            },
-          ]}
-        >
-          {progress}%
-        </Animated.Text>
-      </View>
-      <View style={styles.track}>
-        <Animated.View
-          style={[
-            styles.fill,
-            {
-              width: anim.interpolate({
-                inputRange: [0, 100],
-                outputRange: ['0%', '100%'],
-              }),
-            },
-          ]}
-        />
-      </View>
-    </View>
-  );
-}
-
-// ─── Status Badge ──────────────────────────────────────────────────────────────
-function StatusBadge({ status }: { status: StageStatus }) {
-  const map: Record<StageStatus, { label: string; color: string; bg: string }> = {
-    completed: { label: 'DONE', color: ZephyrColors.success, bg: 'rgba(0,196,114,0.15)' },
-    'in-progress': { label: 'IN PROGRESS', color: ZephyrColors.accent, bg: 'rgba(0,180,255,0.15)' },
-    pending: { label: 'PENDING', color: ZephyrColors.textMuted, bg: 'rgba(160,160,160,0.1)' },
-  };
-  const { label, color, bg } = map[status];
-  return (
-    <View style={[styles.badge, { backgroundColor: bg, borderColor: color }]}>
-      <Text style={[styles.badgeText, { color }]}>{label}</Text>
-    </View>
-  );
-}
+import { Stage } from '@/data/mockData';
+import { ProgressBar, StatusBadge } from '@/components/zephyr';
 
 // ─── Stage Item ────────────────────────────────────────────────────────────────
 interface StageItemProps {
@@ -94,9 +33,43 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
 
+  const handleApprovePress = () => {
+    Alert.alert(
+      'Approve Stage',
+      `Approve "${stage.name}" and move to the next stage?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Approve',
+          onPress: () => {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            onApprove(stage.id);
+          },
+        },
+      ],
+    );
+  };
+
+  const handleModifyPress = () => {
+    Alert.alert(
+      'Request Modification',
+      'A modification request will be sent to the team.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Send',
+          onPress: () => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            onModify(stage.id);
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <View style={styles.stageItem}>
-      {/* Left column: circle + connector line */}
+      {/* Left: circle + connector */}
       <View style={styles.stageLeft}>
         <View style={[styles.stageCircle, { borderColor: circleColor }]}>
           {isDone ? (
@@ -108,7 +81,7 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
         {!isLast && <View style={[styles.connector, { backgroundColor: circleColor }]} />}
       </View>
 
-      {/* Right column: content */}
+      {/* Right: content */}
       <View style={[styles.stageRight, isLast && styles.stageRightLast]}>
         <View style={styles.stageTitleRow}>
           <Text style={[styles.stageTitle, isActive && styles.stageTitleActive]}>
@@ -119,28 +92,20 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
 
         <Text style={styles.stageDescription}>{stage.description}</Text>
 
-        {/* Date meta */}
         {(stage.completedAt || stage.startedAt) && (
           <Text style={styles.stageMeta}>
-            {isDone ? `✓ Completed ${fmtDate(stage.completedAt)}` : `Started ${fmtDate(stage.startedAt)}`}
+            {isDone
+              ? `✓ Completed ${fmtDate(stage.completedAt)}`
+              : `Started ${fmtDate(stage.startedAt)}`}
           </Text>
         )}
 
-        {/* Action buttons — only for in-progress */}
+        {/* Actions — only on in-progress stage */}
         {isActive && (
           <View style={styles.actionRow}>
             <TouchableOpacity
               style={styles.btnApprove}
-              onPress={() => {
-                Alert.alert(
-                  'Approve Stage',
-                  `Approve "${stage.name}" and move to the next stage?`,
-                  [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'Approve', onPress: () => onApprove(stage.id) },
-                  ],
-                );
-              }}
+              onPress={handleApprovePress}
               activeOpacity={0.75}
             >
               <Ionicons name="checkmark-circle-outline" size={16} color="#FFF" />
@@ -149,16 +114,7 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
 
             <TouchableOpacity
               style={styles.btnModify}
-              onPress={() => {
-                Alert.alert(
-                  'Request Modification',
-                  'A modification request will be sent to the team.',
-                  [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'Send', onPress: () => onModify(stage.id) },
-                  ],
-                );
-              }}
+              onPress={handleModifyPress}
               activeOpacity={0.75}
             >
               <Ionicons name="pencil-outline" size={16} color={ZephyrColors.accent} />
@@ -199,12 +155,16 @@ export default function ProjectScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Progress card */}
+        {/* ── Progress card ── */}
         <View style={styles.progressCard}>
-          <ProgressBar progress={progress} />
+          <View style={styles.progressHeader}>
+            <Text style={styles.sectionLabel}>OVERALL PROGRESS</Text>
+            <Text style={styles.progressPct}>{progress}%</Text>
+          </View>
+          <ProgressBar progress={progress} height={8} duration={1200} />
         </View>
 
-        {/* Current stage spotlight */}
+        {/* ── Active stage spotlight ── */}
         {currentStage && (
           <View style={styles.spotlightCard}>
             <View style={styles.spotlightDot} />
@@ -216,7 +176,7 @@ export default function ProjectScreen() {
           </View>
         )}
 
-        {/* Timeline */}
+        {/* ── Timeline ── */}
         <View style={styles.timelineCard}>
           <Text style={styles.sectionLabel}>TIMELINE</Text>
           {project.stages.map((stage, i) => (
@@ -285,18 +245,8 @@ const styles = StyleSheet.create({
   progressPct: {
     fontSize: 28,
     fontWeight: '800',
+    color: ZephyrColors.accent,
     letterSpacing: -1,
-  },
-  track: {
-    height: 8,
-    backgroundColor: ZephyrColors.divider,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    backgroundColor: ZephyrColors.primary,
-    borderRadius: 4,
   },
 
   // Spotlight
@@ -348,12 +298,16 @@ const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 12,
   },
+  sectionLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: ZephyrColors.textMuted,
+    letterSpacing: 1.4,
+    marginBottom: 16,
+  },
 
   // Stage item
-  stageItem: {
-    flexDirection: 'row',
-    marginBottom: 0,
-  },
+  stageItem: { flexDirection: 'row' },
   stageLeft: {
     alignItems: 'center',
     width: 32,
@@ -380,7 +334,6 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 24,
     marginTop: 4,
-    marginBottom: 0,
     opacity: 0.4,
   },
   stageRight: {
@@ -388,9 +341,7 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingBottom: 24,
   },
-  stageRightLast: {
-    paddingBottom: 0,
-  },
+  stageRightLast: { paddingBottom: 0 },
   stageTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -404,9 +355,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 8,
   },
-  stageTitleActive: {
-    color: ZephyrColors.text,
-  },
+  stageTitleActive: { color: ZephyrColors.text },
   stageDescription: {
     fontSize: 13,
     color: ZephyrColors.textMuted,
@@ -418,19 +367,6 @@ const styles = StyleSheet.create({
     color: ZephyrColors.success,
     fontWeight: '600',
     marginBottom: 4,
-  },
-
-  // Badge
-  badge: {
-    borderRadius: 6,
-    borderWidth: 1,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-  },
-  badgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.5,
   },
 
   // Action buttons
@@ -471,14 +407,5 @@ const styles = StyleSheet.create({
     color: ZephyrColors.accent,
     fontSize: 12,
     fontWeight: '700',
-  },
-
-  // Labels
-  sectionLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: ZephyrColors.textMuted,
-    letterSpacing: 1.4,
-    marginBottom: 16,
   },
 });

@@ -12,7 +12,7 @@ export const unstable_settings = {
 };
 
 function RootLayoutContent() {
-  const segments = useSegments();
+  const segments = useSegments() as string[];
   const isMessagesPage = segments.includes('messages');
 
   return (

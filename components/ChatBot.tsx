@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { ZephyrColors } from '@/constants/theme';
 
 // ─── FAQ Data ─────────────────────────────────────────────────────────────────
@@ -147,7 +147,9 @@ export default function ChatBot() {
 
   const handleAction = (route: string) => {
     closeBot();
-    setTimeout(() => router.push(route as any), 280);
+    setTimeout(() => {
+      if (route) router.push(route as Href);
+    }, 280);
   };
 
   // FAB sits above the tab bar (62px) + safe area inset + margin

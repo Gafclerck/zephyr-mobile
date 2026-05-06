@@ -1,10 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  Animated,
   TouchableOpacity,
   SafeAreaView,
 } from 'react-native';
@@ -12,40 +11,24 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ZephyrColors } from '@/constants/theme';
 import { useApp } from '@/store/AppContext';
+import { ProgressBar } from '@/components/zephyr';
 
-// ─── Animated Progress Bar ────────────────────────────────────────────────────
-function AnimatedProgressBar({ progress }: { progress: number }) {
-  const anim = useRef(new Animated.Value(0)).current;
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning,';
+  if (hour < 18) return 'Good afternoon,';
+  return 'Good evening,';
+}
 
-  useEffect(() => {
-    Animated.timing(anim, {
-      toValue: progress,
-      duration: 1200,
-      useNativeDriver: false,
-    }).start();
-  }, [progress, anim]);
-
-  return (
-    <View style={styles.progressTrack}>
-      <Animated.View
-        style={[
-          styles.progressFill,
-          {
-            width: anim.interpolate({
-              inputRange: [0, 100],
-              outputRange: ['0%', '100%'],
-            }),
-          },
-        ]}
-      />
-    </View>
-  );
+function fmtTime(ts: string): string {
+  return new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
 // ─── Home Screen ──────────────────────────────────────────────────────────────
 export default function HomeScreen() {
   const router = useRouter();
-  const { project, progress, currentStage, messages } = useApp();
+  const { project, progress, currentStage, messages, client } = useApp();
 
   const completedCount = project.stages.filter((s) => s.status === 'completed').length;
   const lastMessage = messages[messages.length - 1];
@@ -55,9 +38,6 @@ export default function HomeScreen() {
     month: 'long',
     day: 'numeric',
   });
-
-  const fmtTime = (ts: string) =>
-    new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -69,12 +49,12 @@ export default function HomeScreen() {
         {/* ── Header ── */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>Good morning,</Text>
-            <Text style={styles.clientName}>Martin Dupont</Text>
+            <Text style={styles.greeting}>{getGreeting()}</Text>
+            <Text style={styles.clientName}>{client.name}</Text>
             <Text style={styles.dateText}>{today}</Text>
           </View>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>MD</Text>
+            <Text style={styles.avatarText}>{client.initials}</Text>
           </View>
         </View>
 
@@ -85,7 +65,7 @@ export default function HomeScreen() {
             <Text style={styles.progressPct}>{progress}%</Text>
           </View>
           <Text style={styles.projectName}>{project.name}</Text>
-          <AnimatedProgressBar progress={progress} />
+          <ProgressBar progress={progress} height={6} duration={1200} />
           <Text style={styles.progressSub}>
             {completedCount} of {project.stages.length} stages completed
           </Text>
@@ -190,13 +170,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: ZephyrColors.bg,
   },
-  scroll: {
-    flex: 1,
-  },
+  scroll: { flex: 1 },
   content: {
     paddingHorizontal: 20,
     paddingBottom: 100,
   },
+
   // Header
   header: {
     flexDirection: 'row',
@@ -235,6 +214,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.5,
   },
+
   // Card
   card: {
     backgroundColor: ZephyrColors.card,
@@ -247,6 +227,7 @@ const styles = StyleSheet.create({
   cardActive: {
     borderColor: ZephyrColors.primary,
   },
+
   // Labels
   sectionLabel: {
     fontSize: 10,
@@ -273,24 +254,13 @@ const styles = StyleSheet.create({
     color: ZephyrColors.text,
     marginBottom: 14,
   },
-  // Progress bar
-  progressTrack: {
-    height: 6,
-    backgroundColor: ZephyrColors.divider,
-    borderRadius: 3,
-    overflow: 'hidden',
-    marginBottom: 8,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: ZephyrColors.primary,
-    borderRadius: 3,
-  },
   progressSub: {
     fontSize: 12,
     color: ZephyrColors.textMuted,
+    marginTop: 8,
   },
-  // Stage
+
+  // Current stage
   stageNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -328,6 +298,7 @@ const styles = StyleSheet.create({
     color: ZephyrColors.accent,
     letterSpacing: 0.8,
   },
+
   // Next step
   nextStepRow: {
     flexDirection: 'row',
@@ -340,7 +311,8 @@ const styles = StyleSheet.create({
     flex: 1,
     lineHeight: 21,
   },
-  // Activity
+
+  // Latest activity
   activityRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -359,9 +331,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
   },
-  activityBody: {
-    flex: 1,
-  },
+  activityBody: { flex: 1 },
   activityMeta: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -381,7 +351,8 @@ const styles = StyleSheet.create({
     color: ZephyrColors.textMuted,
     lineHeight: 19,
   },
-  // Stage overview chips
+
+  // Stage overview
   stagesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -411,6 +382,7 @@ const styles = StyleSheet.create({
     color: ZephyrColors.textMuted,
     fontWeight: '600',
   },
+
   // CTA
   ctaRow: {
     flexDirection: 'row',
