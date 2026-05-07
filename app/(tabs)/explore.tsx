@@ -23,29 +23,29 @@ const QUICK_LINKS: QuickLink[] = [
   {
     id: '1',
     icon: 'folder-outline',
-    title: 'View Project',
-    description: 'Track your project progress in real-time with detailed stage breakdowns.',
+    title: 'Voir le Projet',
+    description: 'Suivez la progression de votre projet en temps réel avec un détail par étape.',
     color: ZephyrColors.primary,
   },
   {
     id: '2',
     icon: 'chatbox-outline',
-    title: 'Message Team',
-    description: 'Chat directly with your dedicated project manager and design team.',
+    title: "Contacter l'Équipe",
+    description: "Discutez directement avec votre chef de projet dédié et l'équipe de design.",
     color: ZephyrColors.accent,
   },
   {
     id: '3',
     icon: 'document-text-outline',
-    title: 'Download Files',
-    description: 'Access all delivered mockups, assets, and documents anytime.',
+    title: 'Télécharger les Fichiers',
+    description: 'Accédez à tout moment aux maquettes, ressources et documents livrés.',
     color: ZephyrColors.warning,
   },
   {
     id: '4',
     icon: 'person-outline',
-    title: 'Profile & Info',
-    description: 'Review your contact details and project manager information.',
+    title: 'Profil & Infos',
+    description: 'Consultez vos coordonnées et les informations de votre chef de projet.',
     color: ZephyrColors.success,
   },
 ];
@@ -61,31 +61,31 @@ const INFO_CARDS: InfoCard[] = [
   {
     id: '1',
     icon: 'help-circle-outline',
-    title: 'Getting Started',
+    title: 'Bien démarrer',
     items: [
-      'Use the navigation tabs to explore your project',
-      'Approve stages or request modifications',
-      'Message the team with questions anytime',
+      'Utilisez les onglets de navigation pour explorer votre projet',
+      'Approuvez les étapes ou demandez des modifications',
+      'Contactez l\'équipe pour vos questions à tout moment',
     ],
   },
   {
     id: '2',
     icon: 'checkmark-done-outline',
-    title: 'Project Management',
+    title: 'Gestion de Projet',
     items: [
-      'Track progress from Analysis to Delivery',
-      'See stage descriptions and timelines',
-      'Approve completed work with one tap',
+      'Suivez l\'avancement de l\'Analyse à la Livraison',
+      'Consultez les descriptions des étapes et les délais',
+      'Approuvez le travail terminé en un clic',
     ],
   },
   {
     id: '3',
     icon: 'bulb-outline',
-    title: 'Tips & Tricks',
+    title: 'Trucs & Astuces',
     items: [
-      'Use the floating Zephyr button for quick help',
-      'Quick actions in Messages for common requests',
-      'Download documents directly from the Files tab',
+      'Utilisez le bouton flottant Zephyr pour une aide rapide',
+      'Actions rapides dans les Messages pour les demandes courantes',
+      'Téléchargez les documents directement depuis l\'onglet Fichiers',
     ],
   },
 ];
@@ -105,13 +105,13 @@ export default function HelpScreen() {
       >
         {/* ── Header ── */}
         <View style={styles.header}>
-          <Text style={styles.title}>Help & Resources</Text>
-          <Text style={styles.subtitle}>Learn how to get the most from your Zephyr app</Text>
+          <Text style={styles.title}>Aide & Ressources</Text>
+          <Text style={styles.subtitle}>Apprenez à tirer le meilleur parti de votre application Zephyr</Text>
         </View>
 
         {/* ── Quick Links ── */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>QUICK LINKS</Text>
+          <Text style={styles.sectionLabel}>LIENS RAPIDES</Text>
           {QUICK_LINKS.map((link) => (
             <View key={link.id} style={styles.quickLink}>
               <View style={[styles.iconBox, { backgroundColor: `${link.color}15` }]}>
@@ -144,20 +144,20 @@ export default function HelpScreen() {
         {/* ── Support ── */}
         <View style={styles.supportCard}>
           <Ionicons name="mail-outline" size={32} color={ZephyrColors.primary} />
-          <Text style={styles.supportTitle}>Need Help?</Text>
+          <Text style={styles.supportTitle}>Besoin d'aide ?</Text>
           <Text style={styles.supportDesc}>
-            Message your project manager directly through the Messages tab, or reach out to our team at support@zephyr.digital
+            Contactez votre chef de projet directement via l'onglet Messages, ou contactez notre équipe à support@zephyr.digital
           </Text>
           <TouchableOpacity style={styles.supportButton} onPress={handlePress}>
-            <Text style={styles.supportButtonText}>Visit Zephyr Website</Text>
+            <Text style={styles.supportButtonText}>Visiter le site de Zephyr</Text>
             <Ionicons name="arrow-forward" size={16} color={ZephyrColors.text} />
           </TouchableOpacity>
         </View>
 
         {/* ── Footer ── */}
         <View style={styles.footer}>
-          <Text style={styles.versionText}>Zephyr Client App v1.0.0</Text>
-          <Text style={styles.copyrightText}>© 2026 Zephyr Digital Agency</Text>
+          <Text style={styles.versionText}>App Client Zephyr v1.0.0</Text>
+          <Text style={styles.copyrightText}>© 2026 Zephyr Agence Digitale</Text>
         </View>
       </ScrollView>
     </View>

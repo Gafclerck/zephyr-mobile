@@ -18,7 +18,7 @@ import { Message } from '@/data/mockData';
 
 // ─── Format timestamp ─────────────────────────────────────────────────────────
 function fmtTime(ts: string): string {
-  return new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 
 // ─── Message Bubble ───────────────────────────────────────────────────────────
@@ -86,10 +86,10 @@ export default function MessagesScreen() {
               <Ionicons name="people" size={18} color={ZephyrColors.accent} />
             </View>
             <View>
-              <Text style={styles.headerTitle}>Zephyr Team</Text>
+              <Text style={styles.headerTitle}>Équipe Zephyr</Text>
               <View style={styles.onlineRow}>
                 <View style={styles.onlineDot} />
-                <Text style={styles.onlineText}>Online</Text>
+                <Text style={styles.onlineText}>En ligne</Text>
               </View>
             </View>
           </View>
@@ -102,27 +102,27 @@ export default function MessagesScreen() {
         <View style={styles.quickActions}>
           <TouchableOpacity
             style={styles.quickChip}
-            onPress={() => handleQuickAction("I'd like to request a change on the current deliverable.")}
+            onPress={() => handleQuickAction("J'aimerais demander une modification sur le livrable actuel.")}
             activeOpacity={0.75}
           >
             <Ionicons name="pencil-outline" size={13} color={ZephyrColors.accent} />
-            <Text style={styles.quickChipText}>Request change</Text>
+            <Text style={styles.quickChipText}>Modifier</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.quickChip}
-            onPress={() => handleQuickAction('I have a question about the project timeline. Could we talk?')}
+            onPress={() => handleQuickAction("J'ai une question sur le calendrier du projet. Pouvons-nous en parler ?")}
             activeOpacity={0.75}
           >
             <Ionicons name="help-circle-outline" size={13} color={ZephyrColors.accent} />
-            <Text style={styles.quickChipText}>Ask a question</Text>
+            <Text style={styles.quickChipText}>Question</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.quickChip}
-            onPress={() => handleQuickAction('Can I get a status update on the current stage?')}
+            onPress={() => handleQuickAction("Puis-je avoir une mise à jour sur l'étape actuelle ?")}
             activeOpacity={0.75}
           >
             <Ionicons name="stats-chart-outline" size={13} color={ZephyrColors.accent} />
-            <Text style={styles.quickChipText}>Status update</Text>
+            <Text style={styles.quickChipText}>État d'avancement</Text>
           </TouchableOpacity>
         </View>
 
@@ -142,7 +142,7 @@ export default function MessagesScreen() {
             style={styles.input}
             value={text}
             onChangeText={setText}
-            placeholder="Write a message..."
+            placeholder="Écrire un message..."
             placeholderTextColor={ZephyrColors.textMuted}
             multiline
             maxLength={500}

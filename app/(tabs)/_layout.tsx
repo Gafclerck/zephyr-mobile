@@ -42,7 +42,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: 'Accueil',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon name="home-outline" focusedName="home" color={color} focused={focused} />
           ),
@@ -51,7 +51,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="project"
         options={{
-          title: 'Project',
+          title: 'Projet',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
               name="git-branch-outline"
@@ -79,7 +79,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="documents"
         options={{
-          title: 'Document',
+          title: 'Documents',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
               name="document-text-outline"
@@ -93,7 +93,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: 'Profil',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon name="person-outline" focusedName="person" color={color} focused={focused} />
           ),

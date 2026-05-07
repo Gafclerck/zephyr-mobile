@@ -39,7 +39,7 @@ function DocumentItem({ item }: { item: Document }) {
   const { icon, color, bg } = docIconMap[item.type];
   const typeLabel = typeLabelMap[item.type];
 
-  const fmtDate = new Date(item.date).toLocaleDateString('en-US', {
+  const fmtDate = new Date(item.date).toLocaleDateString('fr-FR', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -47,12 +47,12 @@ function DocumentItem({ item }: { item: Document }) {
 
   const handleView = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert('View File', `Opening "${item.name}"…`, [{ text: 'OK' }]);
+    Alert.alert('Voir le fichier', `Ouverture de "${item.name}"…`, [{ text: 'OK' }]);
   };
 
   const handleDownload = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    Alert.alert('Download', `"${item.name}" downloaded successfully.`, [{ text: 'OK' }]);
+    Alert.alert('Télécharger', `"${item.name}" téléchargé avec succès.`, [{ text: 'OK' }]);
   };
 
   return (
@@ -107,7 +107,7 @@ export default function DocumentsScreen() {
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Documents</Text>
-          <Text style={styles.subtitle}>{documents.length} files delivered</Text>
+          <Text style={styles.subtitle}>{documents.length} fichiers livrés</Text>
         </View>
         <View style={styles.statsRow}>
           <View style={styles.statChip}>

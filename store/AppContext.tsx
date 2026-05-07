@@ -60,8 +60,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const msg: Message = {
       id: Date.now().toString(),
       sender: 'client',
-      senderName: 'You',
-      content: 'I have approved the current stage. Please proceed to the next one.',
+      senderName: 'Vous',
+      content: "J'ai approuvé l'étape actuelle. Veuillez passer à la suivante.",
       timestamp: new Date().toISOString(),
     };
     setMessages((prev) => [...prev, msg]);
@@ -72,8 +72,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const msg: Message = {
       id: Date.now().toString(),
       sender: 'client',
-      senderName: 'You',
-      content: 'I would like to request some modifications to the current stage. Could we discuss the details?',
+      senderName: 'Vous',
+      content: "J'aimerais demander des modifications sur l'étape actuelle. Pourrions-nous en discuter ?",
       timestamp: new Date().toISOString(),
     };
     setMessages((prev) => [...prev, msg]);
@@ -84,7 +84,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const msg: Message = {
       id: Date.now().toString(),
       sender: 'client',
-      senderName: 'You',
+      senderName: 'Vous',
       content: content.trim(),
       timestamp: new Date().toISOString(),
     };

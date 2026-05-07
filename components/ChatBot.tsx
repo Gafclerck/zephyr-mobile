@@ -25,36 +25,36 @@ interface FAQItem {
 const FAQ_ITEMS: FAQItem[] = [
   {
     id: '1',
-    question: 'Where is my project at?',
+    question: 'Où en est mon projet ?',
     answer:
-      'You can track every stage of your project on the Project screen — from Analysis to Delivery. You can also approve the current stage or request modifications directly.',
-    action: { label: 'View Project', route: '/(tabs)/project' },
+      "Vous pouvez suivre chaque étape de votre projet sur l'écran Projet — de l'Analyse à la Livraison. Vous pouvez également approuver l'étape actuelle ou demander des modifications directement.",
+    action: { label: 'Voir le Projet', route: '/(tabs)/project' },
   },
   {
     id: '2',
-    question: 'How do I contact the team?',
+    question: "Comment contacter l'équipe ?",
     answer:
-      `Head to the Messages tab to chat directly with the Zephyr team. You'll find quick actions like "Request change" and "Ask a question" to get started fast.`,
-    action: { label: 'Open Messages', route: '/(tabs)/messages' },
+      "Rendez-vous dans l'onglet Messages pour discuter directement avec l'équipe Zephyr. Vous y trouverez des actions rapides comme \"Modifier\" et \"Question\" pour commencer rapidement.",
+    action: { label: 'Ouvrir les Messages', route: '/(tabs)/messages' },
   },
   {
     id: '3',
-    question: 'Where are my files?',
+    question: 'Où sont mes fichiers ?',
     answer:
-      'All delivered files — mockups, PDFs, assets and Figma files — are available in the Documents tab. You can view or download them anytime.',
-    action: { label: 'Open Documents', route: '/(tabs)/documents' },
+      "Tous les fichiers livrés — maquettes, PDFs, ressources et fichiers Figma — sont disponibles dans l'onglet Documents. Vous pouvez les consulter ou les télécharger à tout moment.",
+    action: { label: 'Ouvrir les Documents', route: '/(tabs)/documents' },
   },
   {
     id: '4',
-    question: "What's the current stage?",
+    question: "Quelle est l'étape actuelle ?",
     answer:
-      'Your project is currently in the Design phase. The team is creating high-fidelity mockups and a prototype in Figma. You will be notified once they are ready for your review.',
+      "Votre projet est actuellement en phase de Design. L'équipe crée des maquettes haute fidélité et un prototype sous Figma. Vous serez averti dès qu'ils seront prêts pour votre révision.",
   },
   {
     id: '5',
-    question: "What does Zephyr do?",
+    question: 'Que fait Zephyr ?',
     answer:
-      'Zephyr is a premium digital agency offering Website Development, Mobile Applications, Branding & Design, and Digital Marketing — focused on quality, clarity, and results.',
+      "Zephyr est une agence digitale premium proposant le Développement de Sites Web, d'Applications Mobiles, le Branding & Design, et le Marketing Digital — axée sur la qualité, la clarté et les résultats.",
   },
 ];
 
@@ -69,7 +69,7 @@ interface ChatMessage {
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   type: 'bot',
-  text: "Hi! I'm the Zephyr assistant. I can help you navigate the app and answer common questions. Tap a question below to get started.",
+  text: "Bonjour ! Je suis l'assistant Zephyr. Je peux vous aider à naviguer dans l'application et répondre à vos questions courantes. Appuyez sur une question ci-dessous pour commencer.",
 };
 
 // ─── ChatBot Component ────────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ export default function ChatBot() {
           style={styles.fab}
           onPress={openBot}
           activeOpacity={0.85}
-          accessibilityLabel="Open Zephyr assistant"
+          accessibilityLabel="Ouvrir l'assistant Zephyr"
         >
           <Text style={styles.fabLetter}>Z</Text>
         </TouchableOpacity>
@@ -212,15 +212,15 @@ export default function ChatBot() {
                 <View style={styles.onlineDot} />
               </View>
               <View>
-                <Text style={styles.headerTitle}>Zephyr Assistant</Text>
-                <Text style={styles.headerSub}>Ask me anything</Text>
+                <Text style={styles.headerTitle}>Assistant Zephyr</Text>
+                <Text style={styles.headerSub}>Posez-moi vos questions</Text>
               </View>
             </View>
             <TouchableOpacity
               style={styles.closeBtn}
               onPress={closeBot}
               activeOpacity={0.75}
-              accessibilityLabel="Close assistant"
+              accessibilityLabel="Fermer l'assistant"
             >
               <Ionicons name="close" size={18} color={ZephyrColors.textMuted} />
             </TouchableOpacity>
@@ -277,7 +277,7 @@ export default function ChatBot() {
 
           {/* Quick questions */}
           <View style={styles.suggestionsWrap}>
-            <Text style={styles.suggestLabel}>QUICK QUESTIONS</Text>
+            <Text style={styles.suggestLabel}>QUESTIONS COURANTES</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -298,8 +298,8 @@ export default function ChatBot() {
 
           {/* Disclaimer */}
           <Text style={styles.disclaimer}>
-            For complex requests, use the{' '}
-            <Text style={styles.disclaimerLink}>Messages</Text> tab to reach the team directly.
+            Pour les demandes complexes, utilisez l'onglet{' '}
+            <Text style={styles.disclaimerLink}>Messages</Text> pour contacter l'équipe directement.
           </Text>
         </Animated.View>
       </Modal>

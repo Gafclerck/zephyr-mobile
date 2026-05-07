@@ -11,17 +11,17 @@ interface StatusBadgeProps {
 // ─── Config map ───────────────────────────────────────────────────────────────
 const STATUS_CONFIG: Record<StageStatus, { label: string; color: string; bg: string }> = {
   completed: {
-    label: 'DONE',
+    label: 'TERMINÉ',
     color: ZephyrColors.success,
     bg: 'rgba(0,196,114,0.15)',
   },
   'in-progress': {
-    label: 'IN PROGRESS',
+    label: 'EN COURS',
     color: ZephyrColors.accent,
     bg: 'rgba(0,180,255,0.15)',
   },
   pending: {
-    label: 'PENDING',
+    label: 'EN ATTENTE',
     color: ZephyrColors.textMuted,
     bg: 'rgba(160,160,160,0.10)',
   },

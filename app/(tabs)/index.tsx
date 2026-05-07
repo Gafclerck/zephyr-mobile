@@ -14,15 +14,16 @@ import { useApp } from '@/store/AppContext';
 import { ProgressBar } from '@/components/zephyr';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 function getGreeting(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning,';
-  if (hour < 18) return 'Good afternoon,';
-  return 'Good evening,';
+  if (hour < 12) return 'Bonjour,';
+  if (hour < 18) return 'Bon après-midi,';
+  return 'Bonsoir,';
 }
 
 function fmtTime(ts: string): string {
-  return new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 
 // ─── Home Screen ──────────────────────────────────────────────────────────────
@@ -34,7 +35,7 @@ export default function HomeScreen() {
   const completedCount = project.stages.filter((s) => s.status === 'completed').length;
   const lastMessage = messages[messages.length - 1];
 
-  const today = new Date().toLocaleDateString('en-US', {
+  const today = new Date().toLocaleDateString('fr-FR', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -62,25 +63,25 @@ export default function HomeScreen() {
         {/* ── Project Progress Card ── */}
         <View style={styles.card}>
           <View style={styles.row}>
-            <Text style={styles.sectionLabel}>PROJECT PROGRESS</Text>
+            <Text style={styles.sectionLabel}>PROGRESSION DU PROJET</Text>
             <Text style={styles.progressPct}>{progress}%</Text>
           </View>
           <Text style={styles.projectName}>{project.name}</Text>
           <ProgressBar progress={progress} height={6} duration={1200} />
           <Text style={styles.progressSub}>
-            {completedCount} of {project.stages.length} stages completed
+            {completedCount} sur {project.stages.length} étapes terminées
           </Text>
         </View>
 
         {/* ── Current Stage ── */}
         {currentStage && (
           <View style={[styles.card, styles.cardActive]}>
-            <Text style={styles.sectionLabel}>CURRENT STAGE</Text>
+            <Text style={styles.sectionLabel}>ÉTAPE ACTUELLE</Text>
             <View style={styles.stageNameRow}>
               <View style={styles.stageDot} />
               <Text style={styles.stageName}>{currentStage.name}</Text>
               <View style={styles.badgeInProgress}>
-                <Text style={styles.badgeText}>IN PROGRESS</Text>
+                <Text style={styles.badgeText}>EN COURS</Text>
               </View>
             </View>
             <Text style={styles.stageDesc}>{currentStage.description}</Text>
@@ -89,7 +90,7 @@ export default function HomeScreen() {
 
         {/* ── Next Step ── */}
         <View style={styles.card}>
-          <Text style={styles.sectionLabel}>NEXT STEP</Text>
+          <Text style={styles.sectionLabel}>PROCHAINE ÉTAPE</Text>
           <View style={styles.nextStepRow}>
             <Ionicons name="arrow-forward-circle" size={20} color={ZephyrColors.accent} />
             <Text style={styles.nextStepText}>{project.nextStep}</Text>
@@ -99,7 +100,7 @@ export default function HomeScreen() {
         {/* ── Latest Activity ── */}
         {lastMessage && (
           <View style={styles.card}>
-            <Text style={styles.sectionLabel}>LATEST ACTIVITY</Text>
+            <Text style={styles.sectionLabel}>DERNIÈRE ACTIVITÉ</Text>
             <View style={styles.activityRow}>
               <View style={styles.activityAvatar}>
                 <Text style={styles.activityAvatarText}>
@@ -121,7 +122,7 @@ export default function HomeScreen() {
 
         {/* ── Quick Stage Overview ── */}
         <View style={styles.card}>
-          <Text style={styles.sectionLabel}>STAGE OVERVIEW</Text>
+          <Text style={styles.sectionLabel}>APERÇU DES ÉTAPES</Text>
           <View style={styles.stagesRow}>
             {project.stages.map((stage) => (
               <View key={stage.id} style={styles.stageChip}>
@@ -149,7 +150,7 @@ export default function HomeScreen() {
             activeOpacity={0.75}
           >
             <Ionicons name="git-branch-outline" size={16} color="#FFF" />
-            <Text style={styles.ctaPrimaryText}>View Project</Text>
+            <Text style={styles.ctaPrimaryText}>Voir le Projet</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.ctaSecondary}
@@ -157,7 +158,7 @@ export default function HomeScreen() {
             activeOpacity={0.75}
           >
             <Ionicons name="chatbubble-outline" size={16} color={ZephyrColors.accent} />
-            <Text style={styles.ctaSecondaryText}>Contact Team</Text>
+            <Text style={styles.ctaSecondaryText}>Contacter l'Équipe</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

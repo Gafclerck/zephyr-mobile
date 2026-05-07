@@ -31,16 +31,16 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
     isDone ? ZephyrColors.success : isActive ? ZephyrColors.primary : ZephyrColors.border;
 
   const fmtDate = (d?: string) =>
-    d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
+    d ? new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }) : null;
 
   const handleApprovePress = () => {
     Alert.alert(
-      'Approve Stage',
-      `Approve "${stage.name}" and move to the next stage?`,
+      "Approuver l'étape",
+      `Approuver "${stage.name}" et passer à l'étape suivante ?`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Annuler', style: 'cancel' },
         {
-          text: 'Approve',
+          text: 'Approuver',
           onPress: () => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             onApprove(stage.id);
@@ -52,12 +52,12 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
 
   const handleModifyPress = () => {
     Alert.alert(
-      'Request Modification',
-      'A modification request will be sent to the team.',
+      'Demander une modification',
+      'Une demande de modification sera envoyée à l\'équipe.',
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Annuler', style: 'cancel' },
         {
-          text: 'Send',
+          text: 'Envoyer',
           onPress: () => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             onModify(stage.id);
@@ -95,8 +95,8 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
         {(stage.completedAt || stage.startedAt) && (
           <Text style={styles.stageMeta}>
             {isDone
-              ? `✓ Completed ${fmtDate(stage.completedAt)}`
-              : `Started ${fmtDate(stage.startedAt)}`}
+              ? `✓ Terminé le ${fmtDate(stage.completedAt)}`
+              : `Démarré le ${fmtDate(stage.startedAt)}`}
           </Text>
         )}
 
@@ -109,7 +109,7 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
               activeOpacity={0.75}
             >
               <Ionicons name="checkmark-circle-outline" size={16} color="#FFF" />
-              <Text style={styles.btnApproveText}>Approve Stage</Text>
+              <Text style={styles.btnApproveText}>Approuver l'étape</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -118,7 +118,7 @@ function StageItem({ stage, isLast, onApprove, onModify }: StageItemProps) {
               activeOpacity={0.75}
             >
               <Ionicons name="pencil-outline" size={16} color={ZephyrColors.accent} />
-              <Text style={styles.btnModifyText}>Request Modification</Text>
+              <Text style={styles.btnModifyText}>Demander une modification</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -137,13 +137,13 @@ export default function ProjectScreen() {
       {/* Fixed header */}
       <View style={styles.screenHeader}>
         <View>
-          <Text style={styles.screenTitle}>Project Tracking</Text>
+          <Text style={styles.screenTitle}>Suivi du Projet</Text>
           <Text style={styles.screenSub}>{project.name}</Text>
         </View>
         <View style={styles.headerDates}>
-          <Text style={styles.datesLabel}>Est. Delivery</Text>
+          <Text style={styles.datesLabel}>Livraison Prévue</Text>
           <Text style={styles.datesValue}>
-            {new Date(project.estimatedEndDate).toLocaleDateString('en-US', {
+            {new Date(project.estimatedEndDate).toLocaleDateString('fr-FR', {
               month: 'short',
               day: 'numeric',
             })}
@@ -159,7 +159,7 @@ export default function ProjectScreen() {
         {/* ── Progress card ── */}
         <View style={styles.progressCard}>
           <View style={styles.progressHeader}>
-            <Text style={styles.sectionLabel}>OVERALL PROGRESS</Text>
+            <Text style={styles.sectionLabel}>PROGRESSION GLOBALE</Text>
             <Text style={styles.progressPct}>{progress}%</Text>
           </View>
           <ProgressBar progress={progress} height={8} duration={1200} />
@@ -170,7 +170,7 @@ export default function ProjectScreen() {
           <View style={styles.spotlightCard}>
             <View style={styles.spotlightDot} />
             <View style={styles.spotlightBody}>
-              <Text style={styles.spotlightLabel}>ACTIVE NOW</Text>
+              <Text style={styles.spotlightLabel}>EN COURS</Text>
               <Text style={styles.spotlightName}>{currentStage.name}</Text>
               <Text style={styles.spotlightDesc}>{currentStage.description}</Text>
             </View>
@@ -179,7 +179,7 @@ export default function ProjectScreen() {
 
         {/* ── Timeline ── */}
         <View style={styles.timelineCard}>
-          <Text style={styles.sectionLabel}>TIMELINE</Text>
+          <Text style={styles.sectionLabel}>CHRONOLOGIE</Text>
           {project.stages.map((stage, i) => (
             <StageItem
               key={stage.id}
