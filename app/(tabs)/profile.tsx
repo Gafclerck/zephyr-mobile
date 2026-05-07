@@ -1,7 +1,7 @@
-import { ZephyrColors } from "@/constants/theme";
-import { useApp } from "@/store/AppContext";
-import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import { ZephyrColors } from '@/constants/theme';
+import { useApp } from '@/store/AppContext';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
 import {
   Alert,
   Image,
@@ -10,12 +10,15 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type IoniconsName = React.ComponentProps<typeof Ionicons>["name"];
+type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
-// ─── Info Row ──────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+const LOGO = require('@/assets/images/Logo-Zephyr-z.png');
+
+// ─── Info Row ─────────────────────────────────────────────────────────────────
 interface InfoRowProps {
   icon: IoniconsName;
   label: string;
@@ -25,7 +28,7 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
   return (
     <View style={styles.infoRow}>
       <View style={styles.infoIcon}>
-        <Ionicons name={icon} size={16} color={ZephyrColors.accent} />
+        <Ionicons name={icon} size={16} color={ZephyrColors.primary} />
       </View>
       <View style={styles.infoBody}>
         <Text style={styles.infoLabel}>{label}</Text>
@@ -35,47 +38,68 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
   );
 }
 
-// ─── Profile Screen ────────────────────────────────────────────────────────────
+// ─── Logo with fallback ───────────────────────────────────────────────────────
+// If the PNG fails to load (wrong build cache, platform quirk, etc.) we render
+// a plain "Z" lettermark so the screen never crashes or shows a broken image.
+function ZephyrLogo() {
+  const [error, setError] = useState(false);
+
+  if (error) {
+    return (
+      <View style={styles.logoFallback}>
+        <Text style={styles.logoFallbackText}>Z</Text>
+      </View>
+    );
+  }
+
+  return (
+    <Image
+      source={LOGO}
+      style={styles.zephyrLogo}
+      resizeMode="contain"
+      onError={() => setError(true)}
+    />
+  );
+}
+
+// ─── Profile Screen ───────────────────────────────────────────────────────────
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { client, project, progress, documents } = useApp();
 
-  const completedCount = project.stages.filter(
-    (s) => s.status === "completed",
-  ).length;
-  const currentStage = project.stages.find((s) => s.status === "in-progress");
+  const completedCount = project.stages.filter((s) => s.status === 'completed').length;
+  const currentStage = project.stages.find((s) => s.status === 'in-progress');
 
   const fmtDate = (d: string) =>
-    new Date(d).toLocaleDateString("fr-FR", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
+    new Date(d).toLocaleDateString('fr-FR', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
     });
 
-  const handleContact = () => {
+  const handleContactPM = () => {
     Alert.alert(
-      "Contacter l'Équipe",
+      "Contacter le Chef de Projet",
       `Envoyer un e-mail à ${client.pmEmail} ?`,
       [
-        { text: "Annuler", style: "cancel" },
+        { text: 'Annuler', style: 'cancel' },
         { text: "Envoyer l'e-mail", onPress: () => {} },
       ],
     );
   };
 
+  const handleSupport = () => {
+    Alert.alert('Support', 'Ouverture du chat de support...');
+  };
+
   return (
-    <View
-      style={[
-        styles.safe,
-        { paddingTop: insets.top, paddingBottom: insets.bottom },
-      ]}
-    >
+    <View style={[styles.safe, { paddingTop: insets.top }]}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Avatar & Name ── */}
+        {/* ── Avatar & Identity ── */}
         <View style={styles.profileHeader}>
           <View style={styles.avatarRing}>
             <View style={styles.avatar}>
@@ -84,9 +108,9 @@ export default function ProfileScreen() {
           </View>
           <Text style={styles.clientName}>{client.name}</Text>
           <Text style={styles.clientCompany}>{client.company}</Text>
-          <View style={styles.clientBadge}>
-            <View style={styles.badgeDot} />
-            <Text style={styles.clientBadgeText}>Client Actif</Text>
+          <View style={styles.activeBadge}>
+            <View style={styles.activeDot} />
+            <Text style={styles.activeBadgeText}>Client Actif</Text>
           </View>
         </View>
 
@@ -97,62 +121,43 @@ export default function ProfileScreen() {
           <View style={styles.divider} />
           <InfoRow icon="call-outline" label="Téléphone" value={client.phone} />
           <View style={styles.divider} />
-          <InfoRow
-            icon="briefcase-outline"
-            label="Entreprise"
-            value={client.company}
-          />
+          <InfoRow icon="briefcase-outline" label="Entreprise" value={client.company} />
         </View>
 
         {/* ── Project Summary ── */}
         <View style={styles.card}>
           <Text style={styles.sectionLabel}>RÉSUMÉ DU PROJET</Text>
-          <View style={styles.summaryGrid}>
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryValue}>{progress}%</Text>
-              <Text style={styles.summaryLabel}>Progression</Text>
+
+          {/* KPI strip */}
+          <View style={styles.kpiRow}>
+            <View style={styles.kpiItem}>
+              <Text style={styles.kpiValue}>{progress}%</Text>
+              <Text style={styles.kpiLabel}>Progression</Text>
             </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryValue}>{completedCount}</Text>
-              <Text style={styles.summaryLabel}>Étapes Terminées</Text>
+            <View style={styles.kpiSep} />
+            <View style={styles.kpiItem}>
+              <Text style={styles.kpiValue}>{completedCount}/{project.stages.length}</Text>
+              <Text style={styles.kpiLabel}>Étapes</Text>
             </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryValue}>{documents.length}</Text>
-              <Text style={styles.summaryLabel}>Fichiers</Text>
+            <View style={styles.kpiSep} />
+            <View style={styles.kpiItem}>
+              <Text style={styles.kpiValue}>{documents.length}</Text>
+              <Text style={styles.kpiLabel}>Fichiers</Text>
             </View>
           </View>
 
-          <View style={styles.summaryDetails}>
-            <InfoRow
-              icon="rocket-outline"
-              label="Projet"
-              value={project.name}
-            />
-            <View style={styles.divider} />
-            <InfoRow
-              icon="calendar-outline"
-              label="Date de Début"
-              value={fmtDate(project.startDate)}
-            />
-            <View style={styles.divider} />
-            <InfoRow
-              icon="flag-outline"
-              label="Livraison Prévue"
-              value={fmtDate(project.estimatedEndDate)}
-            />
-            {currentStage && (
-              <>
-                <View style={styles.divider} />
-                <InfoRow
-                  icon="git-branch-outline"
-                  label="Étape Actuelle"
-                  value={currentStage.name}
-                />
-              </>
-            )}
-          </View>
+          {/* Project details */}
+          <InfoRow icon="rocket-outline" label="Projet" value={project.name} />
+          <View style={styles.divider} />
+          <InfoRow icon="calendar-outline" label="Date de début" value={fmtDate(project.startDate)} />
+          <View style={styles.divider} />
+          <InfoRow icon="flag-outline" label="Livraison prévue" value={fmtDate(project.estimatedEndDate)} />
+          {currentStage && (
+            <>
+              <View style={styles.divider} />
+              <InfoRow icon="git-branch-outline" label="Étape actuelle" value={currentStage.name} />
+            </>
+          )}
         </View>
 
         {/* ── Project Manager ── */}
@@ -161,10 +166,7 @@ export default function ProfileScreen() {
           <View style={styles.pmRow}>
             <View style={styles.pmAvatar}>
               <Text style={styles.pmAvatarText}>
-                {client.projectManager
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")}
+                {client.projectManager.split(' ').map((w) => w[0]).join('')}
               </Text>
             </View>
             <View style={styles.pmBody}>
@@ -172,43 +174,31 @@ export default function ProfileScreen() {
               <Text style={styles.pmEmail}>{client.pmEmail}</Text>
             </View>
             <TouchableOpacity
-              style={styles.pmContact}
-              onPress={handleContact}
+              style={styles.pmContactBtn}
+              onPress={handleContactPM}
               activeOpacity={0.75}
             >
-              <Ionicons name="mail" size={16} color={ZephyrColors.surface} />
+              <Ionicons name="mail" size={16} color="#FFF" />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* ── Support Button ── */}
+        {/* ── Support ── */}
         <TouchableOpacity
           style={styles.supportBtn}
-          onPress={() =>
-            Alert.alert("Support", "Ouverture du chat de support...")
-          }
+          onPress={handleSupport}
           activeOpacity={0.75}
         >
-          <Ionicons
-            name="headset-outline"
-            size={18}
-            color={ZephyrColors.accent}
-          />
+          <View style={styles.supportIconWrap}>
+            <Ionicons name="headset-outline" size={18} color={ZephyrColors.primary} />
+          </View>
           <Text style={styles.supportText}>Contacter le Support</Text>
-          <Ionicons
-            name="chevron-forward"
-            size={16}
-            color={ZephyrColors.textMuted}
-          />
+          <Ionicons name="chevron-forward" size={16} color={ZephyrColors.textMuted} />
         </TouchableOpacity>
 
         {/* ── Footer ── */}
         <View style={styles.footer}>
-          <Image
-            source={require("@/assets/images/Logo-Zephyr-z.png")}
-            style={styles.zephyrLogo}
-            resizeMode="contain"
-          />
+          <ZephyrLogo />
           <Text style={styles.footerBrand}>Zephyr Agency</Text>
           <Text style={styles.footerVersion}>App v1.0.0</Text>
         </View>
@@ -221,76 +211,76 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: ZephyrColors.bg },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingBottom: 100 },
+  content: { paddingHorizontal: 20 },
 
-  // Avatar header
+  // ── Profile Header ──────────────────────────────────────────────────────
   profileHeader: {
-    alignItems: "center",
+    alignItems: 'center',
     paddingTop: 32,
     paddingBottom: 28,
   },
   avatarRing: {
-    width: 86,
-    height: 86,
-    borderRadius: 43,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
     borderWidth: 2,
     borderColor: ZephyrColors.primary,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 16,
   },
   avatar: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    width: 78,
+    height: 78,
+    borderRadius: 39,
     backgroundColor: ZephyrColors.primary,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   avatarText: {
-    color: ZephyrColors.surface,
+    color: '#FFF',
     fontSize: 28,
-    fontWeight: "800",
+    fontWeight: '700',
     letterSpacing: 1,
   },
   clientName: {
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: '700',
     color: ZephyrColors.text,
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
   },
   clientCompany: {
     fontSize: 14,
     color: ZephyrColors.textMuted,
     marginTop: 4,
   },
-  clientBadge: {
-    flexDirection: "row",
-    alignItems: "center",
+  activeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
-    marginTop: 10,
-    backgroundColor: "rgba(22,163,74,0.1)",
+    marginTop: 12,
+    backgroundColor: 'rgba(22,163,74,0.08)',
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderWidth: 1,
-    borderColor: "rgba(22,163,74,0.3)",
+    borderColor: 'rgba(22,163,74,0.25)',
   },
-  badgeDot: {
+  activeDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
     backgroundColor: ZephyrColors.success,
   },
-  clientBadgeText: {
+  activeBadgeText: {
     fontSize: 12,
     color: ZephyrColors.success,
-    fontWeight: "700",
+    fontWeight: '600',
   },
 
-  // Card
+  // ── Card ────────────────────────────────────────────────────────────────
   card: {
-    backgroundColor: ZephyrColors.card,
+    backgroundColor: ZephyrColors.surface,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: ZephyrColors.cardBorder,
@@ -299,133 +289,128 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: '700',
     color: ZephyrColors.textMuted,
     letterSpacing: 1.4,
     marginBottom: 16,
   },
 
-  // Info rows
+  // ── Info Row ────────────────────────────────────────────────────────────
   infoRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
-    paddingVertical: 6,
+    paddingVertical: 7,
   },
   infoIcon: {
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: "rgba(26,58,255,0.08)",
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: 'rgba(26,58,255,0.07)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   infoBody: { flex: 1 },
   infoLabel: {
     fontSize: 11,
     color: ZephyrColors.textMuted,
-    fontWeight: "600",
+    fontWeight: '600',
     marginBottom: 2,
   },
-  infoValue: { fontSize: 14, color: ZephyrColors.text, fontWeight: "600" },
-  divider: {
-    height: 1,
-    backgroundColor: ZephyrColors.divider,
-    marginVertical: 4,
-  },
+  infoValue: { fontSize: 14, color: ZephyrColors.text, fontWeight: '600' },
+  divider: { height: 1, backgroundColor: ZephyrColors.divider, marginVertical: 2 },
 
-  // Summary grid
-  summaryGrid: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: ZephyrColors.bgDark,
+  // ── KPI strip ───────────────────────────────────────────────────────────
+  kpiRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: ZephyrColors.bg,
     borderRadius: 10,
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 18,
     borderWidth: 1,
     borderColor: ZephyrColors.cardBorder,
   },
-  summaryItem: { flex: 1, alignItems: "center" },
-  summaryValue: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: ZephyrColors.accent,
-    letterSpacing: -1,
+  kpiItem: { flex: 1, alignItems: 'center' },
+  kpiValue: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: ZephyrColors.primary,
+    letterSpacing: -0.5,
   },
-  summaryLabel: {
+  kpiLabel: {
     fontSize: 11,
     color: ZephyrColors.textMuted,
-    fontWeight: "600",
+    fontWeight: '500',
     marginTop: 3,
   },
-  summaryDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: ZephyrColors.divider,
-  },
-  summaryDetails: { gap: 0 },
+  kpiSep: { width: 1, height: 32, backgroundColor: ZephyrColors.divider },
 
-  // PM card
-  pmRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
+  // ── PM ──────────────────────────────────────────────────────────────────
+  pmRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pmAvatar: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: ZephyrColors.cardBorder,
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: ZephyrColors.bg,
+    borderWidth: 1,
+    borderColor: ZephyrColors.cardBorder,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  pmAvatarText: { color: ZephyrColors.text, fontSize: 16, fontWeight: "800" },
+  pmAvatarText: { color: ZephyrColors.text, fontSize: 15, fontWeight: '700' },
   pmBody: { flex: 1 },
-  pmName: { fontSize: 15, fontWeight: "700", color: ZephyrColors.text },
+  pmName: { fontSize: 15, fontWeight: '600', color: ZephyrColors.text },
   pmEmail: { fontSize: 12, color: ZephyrColors.textMuted, marginTop: 2 },
-  pmContact: {
+  pmContactBtn: {
     width: 38,
     height: 38,
     borderRadius: 10,
     backgroundColor: ZephyrColors.primary,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
-  // Support button
+  // ── Support ─────────────────────────────────────────────────────────────
   supportBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: ZephyrColors.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: ZephyrColors.surface,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: ZephyrColors.cardBorder,
     paddingHorizontal: 18,
     paddingVertical: 16,
-    marginBottom: 24,
+    marginBottom: 28,
+  },
+  supportIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    backgroundColor: 'rgba(26,58,255,0.07)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   supportText: {
     flex: 1,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: '600',
     color: ZephyrColors.text,
   },
 
-  // Footer
-  footer: {
-    alignItems: "center",
-    paddingBottom: 8,
-    gap: 8,
+  // ── Footer ──────────────────────────────────────────────────────────────
+  footer: { alignItems: 'center', gap: 8, paddingBottom: 8 },
+  zephyrLogo: { width: 40, height: 40 },
+  logoFallback: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: ZephyrColors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  zephyrLogo: {
-    width: 44,
-    height: 44,
-  },
-  footerBrand: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: ZephyrColors.textMuted,
-  },
-  footerVersion: { fontSize: 11, color: ZephyrColors.divider },
+  logoFallbackText: { color: '#FFF', fontSize: 20, fontWeight: '900' },
+  footerBrand: { fontSize: 13, fontWeight: '600', color: ZephyrColors.textMuted },
+  footerVersion: { fontSize: 11, color: ZephyrColors.cardBorder },
 });

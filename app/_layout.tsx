@@ -12,9 +12,32 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
+// ─── Zephyr light theme for React Navigation ─────────────────────────────────
+// All tokens now sourced from ZephyrColors — no undefined references.
+const ZEPHYR_NAV_THEME = {
+  dark: false,
+  colors: {
+    primary:      ZephyrColors.primary,   // '#1A3AFF'
+    background:   ZephyrColors.bg,        // '#F7F8FA'
+    card:         ZephyrColors.surface,   // '#FFFFFF'  — tab bar & header bg
+    text:         ZephyrColors.text,      // '#111111'
+    border:       ZephyrColors.border,    // '#E5E7EB'  — tab bar top border
+    notification: ZephyrColors.error,     // '#DC2626'  — badge color
+  },
+  fonts: {
+    regular: { fontFamily: 'System', fontWeight: '400' as const },
+    medium:  { fontFamily: 'System', fontWeight: '500' as const },
+    light:   { fontFamily: 'System', fontWeight: '300' as const },
+    thin:    { fontFamily: 'System', fontWeight: '100' as const },
+  },
+};
+
+// ─── Root layout content ─────────────────────────────────────────────────────
 function RootLayoutContent() {
   const segments = useSegments() as string[];
-  const isMessagesPage = segments.includes('messages');
+  // Hide the floating ChatBot on the Messages screen — it would overlap the
+  // input bar and confuse the human chat vs. assistant distinction.
+  const isMessagesTab = segments.includes('messages');
 
   return (
     <View style={styles.root}>
@@ -22,40 +45,25 @@ function RootLayoutContent() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="modal"
-          options={{ presentation: 'modal', title: 'Info', headerShown: false }}
+          options={{ presentation: 'modal', headerShown: false }}
         />
       </Stack>
-      {/* Global floating chatbot — hidden on messages page */}
-      {!isMessagesPage && <ChatBot />}
+      {!isMessagesTab && <ChatBot />}
     </View>
   );
 }
 
+// ─── Root layout ─────────────────────────────────────────────────────────────
 export default function RootLayout() {
-  // ─── Custom light theme matching Zephyr design system ───────────────────
-  const customLightTheme = {
-    dark: false,
-    colors: {
-      primary: ZephyrColors.primary,
-      background: ZephyrColors.bg,
-      card: ZephyrColors.surface,
-      text: ZephyrColors.text,
-      border: ZephyrColors.border,
-      notification: ZephyrColors.error,
-    },
-    fonts: {
-      regular: { fontFamily: 'System', fontWeight: '400' as const },
-      medium: { fontFamily: 'System', fontWeight: '500' as const },
-      light: { fontFamily: 'System', fontWeight: '300' as const },
-      thin: { fontFamily: 'System', fontWeight: '100' as const },
-    },
-  };
-
   return (
     <AppProvider>
-      <ThemeProvider value={customLightTheme}>
+      <ThemeProvider value={ZEPHYR_NAV_THEME}>
         <RootLayoutContent />
-        <StatusBar style="dark" />
+        {/*
+          StatusBar style="dark" → dark icons (correct on white/light gray bg)
+          style="light" would be for dark-mode apps (white icons on dark bg)
+        */}
+        <StatusBar style="dark" backgroundColor={ZephyrColors.bg} />
       </ThemeProvider>
     </AppProvider>
   );

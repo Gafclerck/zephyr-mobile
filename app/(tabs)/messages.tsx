@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Platform,
   ListRenderItemInfo,
 } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ZephyrColors } from '@/constants/theme';
@@ -47,10 +48,19 @@ function MessageBubble({ item }: { item: Message }) {
 // ─── Messages Screen ──────────────────────────────────────────────────────────
 export default function MessagesScreen() {
   const insets = useSafeAreaInsets();
-  const { messages, sendMessage } = useApp();
+  const { messages, sendMessage, markMessagesAsRead } = useApp();
   const [text, setText] = useState('');
   const listRef = useRef<FlatList<Message>>(null);
 
+  // Marquer tous les messages comme lus dès que l'écran prend le focus.
+  // useFocusEffect se déclenche aussi au retour depuis un autre onglet.
+  useFocusEffect(
+    useCallback(() => {
+      markMessagesAsRead();
+    }, [markMessagesAsRead]),
+  );
+
+  // Scroll automatique vers le bas à chaque nouveau message
   useEffect(() => {
     if (messages.length > 0) {
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
@@ -64,26 +74,21 @@ export default function MessagesScreen() {
     setText('');
   };
 
-  const handleQuickAction = (msg: string) => {
-    sendMessage(msg);
-  };
-
   const renderItem = ({ item }: ListRenderItemInfo<Message>) => (
     <MessageBubble item={item} />
   );
 
   return (
-    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={[styles.safe, { paddingTop: insets.top }]}>
       <KeyboardAvoidingView
         style={styles.kav}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
-        {/* Header */}
+        {/* ── Header ── */}
         <View style={styles.header}>
           <View style={styles.teamInfo}>
             <View style={styles.headerAvatar}>
-              <Ionicons name="people" size={18} color={ZephyrColors.accent} />
+              <Ionicons name="people" size={18} color={ZephyrColors.primary} />
             </View>
             <View>
               <Text style={styles.headerTitle}>Équipe Zephyr</Text>
@@ -93,40 +98,40 @@ export default function MessagesScreen() {
               </View>
             </View>
           </View>
-          <View style={styles.headerRight}>
-            <Ionicons name="call-outline" size={22} color={ZephyrColors.textMuted} />
-          </View>
+          <TouchableOpacity style={styles.callBtn} activeOpacity={0.7}>
+            <Ionicons name="call-outline" size={20} color={ZephyrColors.textMuted} />
+          </TouchableOpacity>
         </View>
 
-        {/* Quick Actions */}
+        {/* ── Actions rapides ── */}
         <View style={styles.quickActions}>
           <TouchableOpacity
             style={styles.quickChip}
-            onPress={() => handleQuickAction("J'aimerais demander une modification sur le livrable actuel.")}
+            onPress={() => sendMessage("J'aimerais demander une modification sur le livrable actuel.")}
             activeOpacity={0.75}
           >
-            <Ionicons name="pencil-outline" size={13} color={ZephyrColors.accent} />
+            <Ionicons name="pencil-outline" size={13} color={ZephyrColors.primary} />
             <Text style={styles.quickChipText}>Modifier</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.quickChip}
-            onPress={() => handleQuickAction("J'ai une question sur le calendrier du projet. Pouvons-nous en parler ?")}
+            onPress={() => sendMessage("J'ai une question sur le calendrier. Pouvons-nous en parler ?")}
             activeOpacity={0.75}
           >
-            <Ionicons name="help-circle-outline" size={13} color={ZephyrColors.accent} />
+            <Ionicons name="help-circle-outline" size={13} color={ZephyrColors.primary} />
             <Text style={styles.quickChipText}>Question</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.quickChip}
-            onPress={() => handleQuickAction("Puis-je avoir une mise à jour sur l'étape actuelle ?")}
+            onPress={() => sendMessage("Puis-je avoir une mise à jour sur l'étape actuelle ?")}
             activeOpacity={0.75}
           >
-            <Ionicons name="stats-chart-outline" size={13} color={ZephyrColors.accent} />
-            <Text style={styles.quickChipText}>État d'avancement</Text>
+            <Ionicons name="stats-chart-outline" size={13} color={ZephyrColors.primary} />
+            <Text style={styles.quickChipText}>Statut</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Message List */}
+        {/* ── Liste des messages ── */}
         <FlatList
           ref={listRef}
           data={messages}
@@ -136,8 +141,8 @@ export default function MessagesScreen() {
           showsVerticalScrollIndicator={false}
         />
 
-        {/* Input */}
-        <View style={styles.inputBar}>
+        {/* ── Barre de saisie ── */}
+        <View style={[styles.inputBar, { paddingBottom: insets.bottom + 12 }]}>
           <TextInput
             style={styles.input}
             value={text}
@@ -155,7 +160,7 @@ export default function MessagesScreen() {
             disabled={!text.trim()}
             activeOpacity={0.75}
           >
-            <Ionicons name="send" size={18} color={ZephyrColors.surface} />
+            <Ionicons name="send" size={16} color="#FFF" />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -176,54 +181,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 16,
+    backgroundColor: ZephyrColors.surface,
     borderBottomWidth: 1,
     borderBottomColor: ZephyrColors.divider,
   },
-  teamInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
+  teamInfo: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerAvatar: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(26,58,255,0.12)',
+    backgroundColor: 'rgba(26,58,255,0.08)',
     borderWidth: 1,
-    borderColor: ZephyrColors.accent,
+    borderColor: ZephyrColors.cardBorder,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: ZephyrColors.text,
-  },
-  onlineRow: {
-    flexDirection: 'row',
+  headerTitle: { fontSize: 16, fontWeight: '700', color: ZephyrColors.text },
+  onlineRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  onlineDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: ZephyrColors.success },
+  onlineText: { fontSize: 11, color: ZephyrColors.success, fontWeight: '600' },
+  callBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: ZephyrColors.bg,
+    borderWidth: 1,
+    borderColor: ZephyrColors.cardBorder,
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: 5,
-    marginTop: 2,
   },
-  onlineDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: ZephyrColors.success,
-  },
-  onlineText: {
-    fontSize: 11,
-    color: ZephyrColors.success,
-    fontWeight: '600',
-  },
-  headerRight: { paddingRight: 4 },
 
-  // Quick actions
+  // Actions rapides
   quickActions: {
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: ZephyrColors.surface,
     borderBottomWidth: 1,
     borderBottomColor: ZephyrColors.divider,
   },
@@ -231,27 +225,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(26,58,255,0.08)',
+    backgroundColor: ZephyrColors.bg,
     borderRadius: 20,
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: 'rgba(26,58,255,0.25)',
+    borderColor: ZephyrColors.cardBorder,
   },
-  quickChipText: {
-    fontSize: 11,
-    color: ZephyrColors.accent,
-    fontWeight: '600',
-  },
+  quickChipText: { fontSize: 11, color: ZephyrColors.primary, fontWeight: '600' },
 
-  // List
+  // Liste
   listContent: {
     paddingHorizontal: 16,
     paddingVertical: 16,
-    gap: 12,
+    gap: 14,
   },
 
-  // Bubble
+  // Bulles
   bubbleWrapper: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -264,19 +254,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
   },
   teamAvatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: ZephyrColors.cardBorder,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 2,
   },
-  teamAvatarText: {
-    color: ZephyrColors.text,
-    fontSize: 13,
-    fontWeight: '700',
-  },
+  teamAvatarText: { color: ZephyrColors.text, fontSize: 12, fontWeight: '700' },
   bubble: {
     borderRadius: 16,
     paddingHorizontal: 14,
@@ -284,7 +270,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   bubbleTeam: {
-    backgroundColor: ZephyrColors.card,
+    backgroundColor: ZephyrColors.surface,
     borderWidth: 1,
     borderColor: ZephyrColors.cardBorder,
     borderBottomLeftRadius: 4,
@@ -296,41 +282,28 @@ const styles = StyleSheet.create({
   senderName: {
     fontSize: 11,
     fontWeight: '700',
-    color: ZephyrColors.accent,
+    color: ZephyrColors.primary,
     marginBottom: 4,
   },
-  bubbleText: {
-    fontSize: 14,
-    color: ZephyrColors.textMuted,
-    lineHeight: 21,
-  },
-  bubbleTextClient: {
-    color: '#FFF',
-  },
-  bubbleTime: {
-    fontSize: 10,
-    color: ZephyrColors.textMuted,
-    marginTop: 4,
-    alignSelf: 'flex-end',
-  },
-  bubbleTimeClient: {
-    color: 'rgba(255,255,255,0.6)',
-  },
+  bubbleText: { fontSize: 14, color: ZephyrColors.textSecondary, lineHeight: 21 },
+  bubbleTextClient: { color: '#FFF' },
+  bubbleTime: { fontSize: 10, color: ZephyrColors.textMuted, marginTop: 4, alignSelf: 'flex-end' },
+  bubbleTimeClient: { color: 'rgba(255,255,255,0.55)' },
 
-  // Input bar
+  // Barre de saisie
   inputBar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 10,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: ZephyrColors.divider,
-    backgroundColor: ZephyrColors.bgDark,
+    backgroundColor: ZephyrColors.surface,
   },
   input: {
     flex: 1,
-    backgroundColor: ZephyrColors.card,
+    backgroundColor: ZephyrColors.bg,
     borderRadius: 22,
     borderWidth: 1,
     borderColor: ZephyrColors.cardBorder,
@@ -341,14 +314,12 @@ const styles = StyleSheet.create({
     maxHeight: 100,
   },
   sendBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: ZephyrColors.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  sendBtnDisabled: {
-    opacity: 0.4,
-  },
+  sendBtnDisabled: { opacity: 0.35 },
 });

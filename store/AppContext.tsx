@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import {
   mockProject,
   mockMessages,
@@ -19,6 +19,10 @@ interface AppContextType {
   client: ClientProfile;
   progress: number;
   currentStage: Stage | undefined;
+  // Badge non-lu
+  unreadCount: number;
+  markMessagesAsRead: () => void;
+  // Actions
   approveStage: (stageId: string) => void;
   requestModification: (stageId: string) => void;
   sendMessage: (content: string) => void;
@@ -32,13 +36,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [project, setProject] = useState<Project>(mockProject);
   const [messages, setMessages] = useState<Message[]>(mockMessages);
 
+  // Timestamp de la dernière lecture — initialisé sur le 3e message mock
+  // pour que les 2 derniers messages équipe apparaissent comme non-lus au démarrage.
+  const [lastReadTimestamp, setLastReadTimestamp] = useState<string>(
+    mockMessages[2].timestamp,
+  );
+
+  // ─── Valeurs dérivées ──────────────────────────────────────────────────────
   const progress = Math.round(
     (project.stages.filter((s) => s.status === 'completed').length / project.stages.length) * 100,
   );
 
   const currentStage = project.stages.find((s) => s.status === 'in-progress');
 
-  // Approve the current in-progress stage and start the next one
+  // Nombre de messages équipe arrivés après la dernière lecture
+  const unreadCount = useMemo(
+    () =>
+      messages.filter(
+        (m) => m.sender === 'team' && m.timestamp > lastReadTimestamp,
+      ).length,
+    [messages, lastReadTimestamp],
+  );
+
+  // ─── Actions ──────────────────────────────────────────────────────────────
+  // Appelée quand l'écran Messages prend le focus
+  const markMessagesAsRead = useCallback(() => {
+    setLastReadTimestamp(new Date().toISOString());
+  }, []);
+
+  // Approuver l'étape en cours → passe à la suivante
   const approveStage = useCallback((stageId: string) => {
     setProject((prev) => {
       const stages = prev.stages.map((s) => ({ ...s }));
@@ -56,39 +82,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return { ...prev, stages };
     });
 
-    // Notify team via message
-    const msg: Message = {
-      id: Date.now().toString(),
-      sender: 'client',
-      senderName: 'Vous',
-      content: "J'ai approuvé l'étape actuelle. Veuillez passer à la suivante.",
-      timestamp: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, msg]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now().toString(),
+        sender: 'client',
+        senderName: 'Vous',
+        content: "J'ai approuvé l'étape actuelle. Veuillez passer à la suivante.",
+        timestamp: new Date().toISOString(),
+      },
+    ]);
   }, []);
 
-  // Request a modification on the in-progress stage
+  // Demander une modification → envoie un message côté client
   const requestModification = useCallback((_stageId: string) => {
-    const msg: Message = {
-      id: Date.now().toString(),
-      sender: 'client',
-      senderName: 'Vous',
-      content: "J'aimerais demander des modifications sur l'étape actuelle. Pourrions-nous en discuter ?",
-      timestamp: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, msg]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now().toString(),
+        sender: 'client',
+        senderName: 'Vous',
+        content:
+          "J'aimerais demander des modifications sur l'étape actuelle. Pourrions-nous en discuter ?",
+        timestamp: new Date().toISOString(),
+      },
+    ]);
   }, []);
 
-  // Send a chat message
+  // Envoyer un message libre
   const sendMessage = useCallback((content: string) => {
-    const msg: Message = {
-      id: Date.now().toString(),
-      sender: 'client',
-      senderName: 'Vous',
-      content: content.trim(),
-      timestamp: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, msg]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now().toString(),
+        sender: 'client',
+        senderName: 'Vous',
+        content: content.trim(),
+        timestamp: new Date().toISOString(),
+      },
+    ]);
   }, []);
 
   return (
@@ -100,6 +132,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         client: mockClient,
         progress,
         currentStage,
+        unreadCount,
+        markMessagesAsRead,
         approveStage,
         requestModification,
         sendMessage,

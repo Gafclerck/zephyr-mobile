@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -13,7 +14,6 @@ import { ZephyrColors } from '@/constants/theme';
 import { useApp } from '@/store/AppContext';
 import { ProgressBar } from '@/components/zephyr';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -32,6 +32,14 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { project, progress, currentStage, messages, client } = useApp();
 
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Pull-to-refresh — simule un rechargement de 900ms
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 900);
+  }, []);
+
   const completedCount = project.stages.filter((s) => s.status === 'completed').length;
   const lastMessage = messages[messages.length - 1];
 
@@ -42,15 +50,23 @@ export default function HomeScreen() {
   });
 
   return (
-    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={[styles.safe, { paddingTop: insets.top }]}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={ZephyrColors.primary}
+            colors={[ZephyrColors.primary]}
+          />
+        }
       >
         {/* ── Header ── */}
         <View style={styles.header}>
-          <View>
+          <View style={styles.headerText}>
             <Text style={styles.greeting}>{getGreeting()}</Text>
             <Text style={styles.clientName}>{client.name}</Text>
             <Text style={styles.dateText}>{today}</Text>
@@ -60,7 +76,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* ── Project Progress Card ── */}
+        {/* ── Progression du projet ── */}
         <View style={styles.card}>
           <View style={styles.row}>
             <Text style={styles.sectionLabel}>PROGRESSION DU PROJET</Text>
@@ -73,7 +89,7 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        {/* ── Current Stage ── */}
+        {/* ── Étape actuelle ── */}
         {currentStage && (
           <View style={[styles.card, styles.cardActive]}>
             <Text style={styles.sectionLabel}>ÉTAPE ACTUELLE</Text>
@@ -88,16 +104,16 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* ── Next Step ── */}
+        {/* ── Prochaine étape ── */}
         <View style={styles.card}>
           <Text style={styles.sectionLabel}>PROCHAINE ÉTAPE</Text>
           <View style={styles.nextStepRow}>
-            <Ionicons name="arrow-forward-circle" size={20} color={ZephyrColors.accent} />
+            <Ionicons name="arrow-forward-circle" size={20} color={ZephyrColors.primary} />
             <Text style={styles.nextStepText}>{project.nextStep}</Text>
           </View>
         </View>
 
-        {/* ── Latest Activity ── */}
+        {/* ── Dernière activité ── */}
         {lastMessage && (
           <View style={styles.card}>
             <Text style={styles.sectionLabel}>DERNIÈRE ACTIVITÉ</Text>
@@ -120,7 +136,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* ── Quick Stage Overview ── */}
+        {/* ── Aperçu des étapes ── */}
         <View style={styles.card}>
           <Text style={styles.sectionLabel}>APERÇU DES ÉTAPES</Text>
           <View style={styles.stagesRow}>
@@ -129,9 +145,9 @@ export default function HomeScreen() {
                 <View
                   style={[
                     styles.stageChipDot,
-                    stage.status === 'completed' && styles.dotCompleted,
+                    stage.status === 'completed'  && styles.dotCompleted,
                     stage.status === 'in-progress' && styles.dotInProgress,
-                    stage.status === 'pending' && styles.dotPending,
+                    stage.status === 'pending'    && styles.dotPending,
                   ]}
                 />
                 <Text style={styles.stageChipText} numberOfLines={1}>
@@ -142,7 +158,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* ── CTA Buttons ── */}
+        {/* ── CTAs ── */}
         <View style={styles.ctaRow}>
           <TouchableOpacity
             style={styles.ctaPrimary}
@@ -157,7 +173,7 @@ export default function HomeScreen() {
             onPress={() => router.push('/(tabs)/messages')}
             activeOpacity={0.75}
           >
-            <Ionicons name="chatbubble-outline" size={16} color={ZephyrColors.accent} />
+            <Ionicons name="chatbubble-outline" size={16} color={ZephyrColors.primary} />
             <Text style={styles.ctaSecondaryText}>Contacter l'Équipe</Text>
           </TouchableOpacity>
         </View>
@@ -168,17 +184,11 @@ export default function HomeScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: ZephyrColors.bg,
-  },
+  safe: { flex: 1, backgroundColor: ZephyrColors.bg },
   scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: 20,
-    paddingBottom: 100,
-  },
+  content: { paddingHorizontal: 20 },
 
-  // Header
+  // ── Header ────────────────────────────────────────────────────────────────
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -186,16 +196,18 @@ const styles = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 24,
   },
+  headerText: { flex: 1, marginRight: 16 },
   greeting: {
     fontSize: 14,
     color: ZephyrColors.textMuted,
+    fontWeight: '400',
   },
   clientName: {
     fontSize: 26,
-    fontWeight: '800',
+    fontWeight: '700',
     color: ZephyrColors.text,
     marginTop: 2,
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
   },
   dateText: {
     fontSize: 13,
@@ -209,17 +221,18 @@ const styles = StyleSheet.create({
     backgroundColor: ZephyrColors.primary,
     justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
   },
   avatarText: {
-    color: ZephyrColors.surface,
-    fontSize: 16,
-    fontWeight: '800',
+    color: '#FFF',
+    fontSize: 15,
+    fontWeight: '700',
     letterSpacing: 0.5,
   },
 
-  // Card
+  // ── Card ──────────────────────────────────────────────────────────────────
   card: {
-    backgroundColor: ZephyrColors.card,
+    backgroundColor: ZephyrColors.surface,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: ZephyrColors.cardBorder,
@@ -228,9 +241,11 @@ const styles = StyleSheet.create({
   },
   cardActive: {
     borderColor: ZephyrColors.primary,
+    // Très légère teinte sur la carte active — pas de fond saturé
+    backgroundColor: 'rgba(26,58,255,0.03)',
   },
 
-  // Labels
+  // ── Labels ────────────────────────────────────────────────────────────────
   sectionLabel: {
     fontSize: 10,
     fontWeight: '700',
@@ -245,14 +260,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   progressPct: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: ZephyrColors.accent,
-    letterSpacing: -1,
+    fontSize: 22,
+    fontWeight: '700',
+    color: ZephyrColors.primary,
+    letterSpacing: -0.5,
   },
   projectName: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     color: ZephyrColors.text,
     marginBottom: 14,
   },
@@ -262,7 +277,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-  // Current stage
+  // ── Étape actuelle ────────────────────────────────────────────────────────
   stageNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -270,14 +285,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stageDot: {
-    width: 8,
-    height: 8,
+    width: 7,
+    height: 7,
     borderRadius: 4,
     backgroundColor: ZephyrColors.primary,
   },
   stageName: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     color: ZephyrColors.text,
     flex: 1,
   },
@@ -287,21 +302,21 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   badgeInProgress: {
-    backgroundColor: 'rgba(26,58,255,0.18)',
+    backgroundColor: 'rgba(26,58,255,0.08)',
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderWidth: 1,
-    borderColor: ZephyrColors.primary,
+    borderColor: 'rgba(26,58,255,0.20)',
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '800',
-    color: ZephyrColors.accent,
-    letterSpacing: 0.8,
+    fontWeight: '700',
+    color: ZephyrColors.primary,
+    letterSpacing: 0.6,
   },
 
-  // Next step
+  // ── Prochaine étape ───────────────────────────────────────────────────────
   nextStepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -309,29 +324,31 @@ const styles = StyleSheet.create({
   },
   nextStepText: {
     fontSize: 14,
-    color: ZephyrColors.text,
+    color: ZephyrColors.textSecondary,
     flex: 1,
     lineHeight: 21,
   },
 
-  // Latest activity
+  // ── Dernière activité ─────────────────────────────────────────────────────
   activityRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
   },
   activityAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: ZephyrColors.cardBorder,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: ZephyrColors.bgDark,
+    borderWidth: 1,
+    borderColor: ZephyrColors.cardBorder,
     justifyContent: 'center',
     alignItems: 'center',
   },
   activityAvatarText: {
-    color: ZephyrColors.text,
-    fontSize: 15,
-    fontWeight: '700',
+    color: ZephyrColors.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
   },
   activityBody: { flex: 1 },
   activityMeta: {
@@ -341,7 +358,7 @@ const styles = StyleSheet.create({
   },
   activitySender: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: ZephyrColors.text,
   },
   activityTime: {
@@ -354,38 +371,34 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
 
-  // Stage overview
+  // ── Aperçu étapes ─────────────────────────────────────────────────────────
   stagesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 7,
   },
   stageChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: ZephyrColors.bgDark,
+    backgroundColor: ZephyrColors.bg,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderWidth: 1,
     borderColor: ZephyrColors.cardBorder,
   },
-  stageChipDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  dotCompleted: { backgroundColor: ZephyrColors.success },
+  stageChipDot: { width: 6, height: 6, borderRadius: 3 },
+  dotCompleted:  { backgroundColor: ZephyrColors.success },
   dotInProgress: { backgroundColor: ZephyrColors.primary },
-  dotPending: { backgroundColor: ZephyrColors.textMuted },
+  dotPending:    { backgroundColor: ZephyrColors.textMuted },
   stageChipText: {
     fontSize: 11,
     color: ZephyrColors.textMuted,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
-  // CTA
+  // ── CTAs ──────────────────────────────────────────────────────────────────
   ctaRow: {
     flexDirection: 'row',
     gap: 12,
@@ -404,7 +417,7 @@ const styles = StyleSheet.create({
   ctaPrimaryText: {
     color: '#FFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   ctaSecondary: {
     flex: 1,
@@ -415,11 +428,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 15,
     borderWidth: 1,
-    borderColor: ZephyrColors.accent,
+    borderColor: ZephyrColors.cardBorder,
+    backgroundColor: ZephyrColors.surface,
   },
   ctaSecondaryText: {
-    color: ZephyrColors.accent,
+    color: ZephyrColors.primary,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

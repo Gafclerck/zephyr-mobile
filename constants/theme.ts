@@ -1,106 +1,98 @@
 import { Platform } from 'react-native';
 
-// ─── ZEPHYR DESIGN SYSTEM: PROFESSIONAL LIGHT SaaS ────────────────────────────
-// Inspired by: Linear, Notion, Stripe Dashboard, Raycast, Apple system apps
-// Philosophy: Minimal, enterprise, calm, highly readable, professional
-// 
-// STRICT RULES:
-// - NO gradients, glows, glassmorphism, or neon effects
-// - NO excessive animations or visual overload
-// - Emphasis: Clarity, Trust, Structure, Precision
-// ──────────────────────────────────────────────────────────────────────────────
+// ─── Zephyr Design System — Light Premium Enterprise ─────────────────────────
+// Philosophy: Minimal SaaS · Calm · Trustworthy · Structured · Precise
+// References: Linear, Notion, Stripe Dashboard, Raycast, Apple system apps
+// STRICT: No gradients · No glows · No glassmorphism · No neon · No visual noise
+// ─────────────────────────────────────────────────────────────────────────────
 
 export const ZephyrColors = {
-  // ─── PRIMARY ACCENT ────────────────────────────────────────────────────────
-  primary: '#1A3AFF',       // Main action color
-  accent: '#1A3AFF',        // Alias for primary (backwards compatibility)
-  
-  // ─── BACKGROUNDS ───────────────────────────────────────────────────────────
-  bg: '#F7F8FA',            // Main background (light gray)
-  bgSecondary: '#F1F3F5',   // Secondary surface
-  bgDark: '#F1F3F5',        // Alias for bgSecondary (backwards compatibility)
-  surface: '#FFFFFF',       // Cards and surfaces
-  card: '#FFFFFF',          // Card background (same as surface)
-  
-  // ─── TEXT ──────────────────────────────────────────────────────────────────
-  text: '#111111',          // Primary text (dark)
-  textSecondary: '#444444', // Secondary text
-  textMuted: '#777777',     // Muted/disabled text
-  
-  // ─── BORDERS & DIVIDERS ────────────────────────────────────────────────────
-  border: '#E5E7EB',        // Subtle borders
-  cardBorder: '#E5E7EB',    // Card border (alias for border)
-  divider: '#E5E7EB',       // Divider lines
-  
-  // ─── SEMANTIC COLORS ───────────────────────────────────────────────────────
-  success: '#16A34A',       // Success states
-  warning: '#F59E0B',       // Warning states
-  error: '#DC2626',         // Error states
-  
-  // ─── UTILITY ───────────────────────────────────────────────────────────────
-  overlay: 'rgba(0, 0, 0, 0.5)',      // Modal overlay
-  shadowLight: 'rgba(0, 0, 0, 0.08)', // Subtle shadow
+  // ─── Primary Accent ─────────────────────────────────────────────────────
+  primary: '#1A3AFF',         // Main action color (buttons, active states)
+  accent:  '#1A3AFF',         // Alias for primary — same tone per spec
+
+  // ─── Backgrounds ────────────────────────────────────────────────────────
+  bg:          '#F7F8FA',     // App background — calm light gray
+  bgDark:      '#F1F3F5',     // Slightly deeper (input bars, tab bar)
+  bgSecondary: '#F1F3F5',     // Secondary surface / alternating sections
+
+  // ─── Surfaces ───────────────────────────────────────────────────────────
+  surface:  '#FFFFFF',        // Cards, modals, sheets
+  card:     '#FFFFFF',        // Card alias used throughout screens
+
+  // ─── Text ───────────────────────────────────────────────────────────────
+  text:          '#111111',   // Primary text
+  textSecondary: '#444444',   // Secondary / subheadings
+  textMuted:     '#777777',   // Labels, captions, placeholders
+
+  // ─── Borders & Dividers ─────────────────────────────────────────────────
+  border:     '#E5E7EB',      // React Navigation alias
+  cardBorder: '#E5E7EB',      // Card & panel borders
+  divider:    '#E5E7EB',      // Horizontal rule between sections
+
+  // ─── Semantic States ────────────────────────────────────────────────────
+  success: '#16A34A',         // Completed · Online · Positive
+  warning: '#F59E0B',         // Caution · Pending attention
+  danger:  '#DC2626',         // Error · Destructive
+  error:   '#DC2626',         // React Navigation alias for danger
+
+  // ─── Utility ────────────────────────────────────────────────────────────
+  overlay:     'rgba(0, 0, 0, 0.40)',
+  shadowLight: 'rgba(0, 0, 0, 0.06)',
 };
 
-// ─── REACT NAVIGATION COMPATIBILITY ────────────────────────────────────────
+// ─── React Navigation theme ──────────────────────────────────────────────────
 export const Colors = {
   light: {
-    text: ZephyrColors.text,
-    background: ZephyrColors.bg,
-    tint: ZephyrColors.primary,
-    icon: ZephyrColors.textMuted,
-    tabIconDefault: ZephyrColors.textMuted,
+    text:            ZephyrColors.text,
+    background:      ZephyrColors.bg,
+    tint:            ZephyrColors.primary,
+    icon:            ZephyrColors.textMuted,
+    tabIconDefault:  ZephyrColors.textMuted,
     tabIconSelected: ZephyrColors.primary,
   },
   dark: {
-    text: ZephyrColors.text,
-    background: ZephyrColors.bg,
-    tint: ZephyrColors.primary,
-    icon: ZephyrColors.textMuted,
-    tabIconDefault: ZephyrColors.textMuted,
+    text:            ZephyrColors.text,
+    background:      ZephyrColors.bg,
+    tint:            ZephyrColors.primary,
+    icon:            ZephyrColors.textMuted,
+    tabIconDefault:  ZephyrColors.textMuted,
     tabIconSelected: ZephyrColors.primary,
   },
 };
 
-// ─── TYPOGRAPHY SYSTEM ────────────────────────────────────────────────────
-// Professional mobile-first typography
+// ─── Typography ──────────────────────────────────────────────────────────────
+// 'System' is the ONLY valid built-in font name in React Native.
+// It resolves to SF Pro Text (iOS) or Roboto (Android) automatically.
+// 'SF Pro Display', 'Roboto', 'Inter' all require expo-font to load first.
+// Until expo-font is configured, always use 'System' as the base value.
 export const Fonts = Platform.select({
-  ios: {
-    sans: 'SF Pro Display',  // Apple's professional font
-    body: 'SF Pro Text',
-    mono: 'Courier',
-  },
-  default: {
-    sans: 'Roboto',         // Android's professional font
-    body: 'Roboto',
-    mono: 'monospace',
-  },
+  ios:     { sans: 'System', body: 'System', mono: 'Courier',   rounded: 'System' },
+  default: { sans: 'System', body: 'System', mono: 'monospace', rounded: 'System' },
 });
 
-// ─── SPACING TOKENS ───────────────────────────────────────────────────────
-// Generous spacing for calm, breathable interface
+// ─── Spacing tokens ──────────────────────────────────────────────────────────
+// Generous spacing keeps the UI calm and readable — do not reduce
 export const Spacing = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
-  xxl: 32,
+  xs:    4,
+  sm:    8,
+  md:   12,
+  lg:   16,
+  xl:   24,
+  xxl:  32,
   xxxl: 48,
 };
 
-// ─── BORDER RADIUS ────────────────────────────────────────────────────────
-// Clean, modern rounded corners (12-18px preferred)
+// ─── Border radius ───────────────────────────────────────────────────────────
 export const BorderRadius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
+  sm:    8,
+  md:   12,
+  lg:   14,
+  xl:   20,
   full: 999,
 };
 
-// ─── SHADOWS (MINIMAL) ────────────────────────────────────────────────────
-// Subtle elevation, not heavy or dramatic
+// ─── Shadows — subtle, never dramatic ────────────────────────────────────────
 export const Shadows = {
   none: {
     shadowColor: 'transparent',
@@ -110,25 +102,24 @@ export const Shadows = {
     elevation: 0,
   },
   sm: {
-    shadowColor: '#000000',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowRadius: 3,
     elevation: 1,
   },
   md: {
-    shadowColor: '#000000',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowRadius: 6,
     elevation: 2,
   },
 };
 
-// ─── ANIMATION TIMINGS (FAST & SUBTLE) ────────────────────────────────
-// No dramatic motion or long transitions
+// ─── Animation timings — fast & purposeful ───────────────────────────────────
 export const AnimationTimings = {
-  fast: 150,      // Quick interactions
-  normal: 300,    // Standard transitions
-  slow: 500,      // Subtle reveals
+  fast:   150,
+  normal: 280,
+  slow:   420,
 };
