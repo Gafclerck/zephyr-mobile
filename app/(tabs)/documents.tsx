@@ -101,12 +101,10 @@ export default function DocumentsScreen() {
     <DocumentItem item={item} />
   );
 
-  retView style = {
-    [styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]
-    <SafeAreaView style = {styles.safe
-  } >
-    {/* Header */ }
-    < View style = { styles.header } >
+  return (
+    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      {/* Header */}
+      <View style={styles.header}>
         <View>
           <Text style={styles.title}>Documents</Text>
           <Text style={styles.subtitle}>{documents.length} files delivered</Text>
@@ -123,15 +121,15 @@ export default function DocumentsScreen() {
         </View>
       </View >
 
-    <FlatList
-      data={documents}
-      keyExtractor={(item) => item.id}
-      renderItem={renderItem}
-      contentContainerStyle={styles.listContent}
-      showsVerticalScrollIndicator={false}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
-    />
-    </View >
+      <FlatList
+        data={documents}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+      />
+    </View>
   );
 }
 
